@@ -1,7 +1,7 @@
 {
   "name": "lx-music-car",
-  "version": "1.0.0",
-  "versionCode": 79,
+  "version": "1.0.4",
+  "versionCode": 83,
   "private": true,
   "scripts": {
     "prepare:stt": "node scripts/prepare-offline-stt.cjs",

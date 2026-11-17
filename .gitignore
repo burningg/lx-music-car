@@ -72,3 +72,6 @@ buck-out/
 
 # Rust local test/build output (Cargo.lock is committed).
 /android/offline-stt/target/
+
+# release APKs exceed GitHub 100MB limit; distribute via GitHub Releases
+release/**/*.apk
