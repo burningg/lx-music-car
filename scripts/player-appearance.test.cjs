@@ -232,6 +232,12 @@ test('both player themes share the revised SPRSH lyric spacing at every car scal
       assert.equal(style(row).alignItems, 'center')
       assert.equal(style(stack).width, stackDesign.width * scale)
       assert.equal(style(stack).gap, stackDesign.gap * scale)
+      // lAYoo：fill_container 高度 + justifyContent end，封面与信息贴底对齐。
+      assert.equal(stackDesign.height, 'fill_container')
+      assert.equal(style(stack).alignSelf, 'stretch')
+      assert.equal(stackDesign.justifyContent, 'end')
+      assert.equal(style(stack).justifyContent, 'flex-end')
+      assert.equal(style(stack).paddingBottom ?? 0, (stackDesign.padding?.[2] ?? 0) * scale)
       assert.deepEqual(children(stack).map(node => node.type), ['Cover', 'Meta'])
       assert.equal(children(stack)[1].props.componentId, 'player')
       assert.equal(children(stack)[0].props.componentId, 'player')
@@ -286,7 +292,9 @@ test('full-screen lyrics, lyric visibility and queue controls work without chang
   assert.equal(get('Queue'), undefined)
 })
 
-test('464px artwork keeps its rounded clipping, external shadow and shared-element image anchor', () => {
+test('snIN7 artwork keeps its Pen size, rounded clipping, external shadow and shared-element image anchor', () => {
+  const coverDesign = mainDesign.children[0].children[0].children.find(node => node.name == 'Cover')
+  assert.equal(coverDesign.width, coverDesign.height)
   for (const scale of [0.5, 1, 1.5]) {
     const Cover = load('src/screens/PlayDetail/Horizontal/Cover.tsx', {
       '@/store/theme/hook': { useTheme: () => ({ ...palettes.dark, 'shadow-strong': '#0009', 'art-stroke': '#fff2' }) },
@@ -298,9 +306,9 @@ test('464px artwork keeps its rounded clipping, external shadow and shared-eleme
       '@/components/common/Image': 'Image',
     })
     const cover = render(Cover, { componentId: 'player' })
-    assert.equal(style(cover).width, 464 * scale)
-    assert.equal(style(cover).height, 464 * scale)
-    assert.equal(style(cover).borderRadius, 20 * scale)
+    assert.equal(style(cover).width, coverDesign.width * scale)
+    assert.equal(style(cover).height, coverDesign.height * scale)
+    assert.equal(style(cover).borderRadius, coverDesign.cornerRadius * scale)
     assert.equal(style(cover).overflow, undefined, 'the artwork shadow must not be clipped')
     assert.equal(style(cover).shadowColor, '#0009')
     assert.equal(style(cover).shadowRadius, 64 * scale)
@@ -487,7 +495,8 @@ test('lyric brightness, weight, size and line spacing follow SPRSH in both theme
       const lineDesign = lyricBodyDesign.children[Math.max(index - 1, 0)]
       const size = lineDesign.fontSize * scale
       const opacity = lineDesign.opacity ?? 1
-      const weight = lineDesign.fontWeight ?? '400'
+      // Pen 写 "normal"，RN 用数值字重；两者等价。
+      const weight = { normal: '400', bold: '700' }[lineDesign.fontWeight] ?? lineDesign.fontWeight ?? '400'
       const item = list.props.renderItem({ item: { text: '歌词', extendedLyrics: ['Translation'] }, index })
       const output = render(item.type, item.props)
       const [text, translation] = children(output)

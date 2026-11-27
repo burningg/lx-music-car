@@ -56,7 +56,8 @@ export default memo(({ lyricsVisible, onToggleLyrics, onQueue }: SecondaryProps)
         active={lyricsVisible}
         selected={lyricsVisible}
         color={lyricsVisible ? theme.accent : theme['text-2']}
-        labelColor={lyricsVisible ? theme.accent : theme['text-2']}
+        // AHpf9：白天激活标签用深橙 #A93616，保证浅底对比度。
+        labelColor={lyricsVisible ? theme.isDark ? theme.accent : '#A93616' : theme['text-2']}
         onPress={onToggleLyrics}
         onLongPress={openComment}
         accessibilityHint={t('car_hold_comments')}

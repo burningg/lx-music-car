@@ -9,7 +9,7 @@ import { useTheme } from '@/store/theme/hook'
 import { px } from '@/utils/pixelRatio'
 import useWindowSize from '@/utils/hooks/useWindowSize'
 
-/** SPRSH 封面：464×464，圆角 20，保留共享元素锚点 */
+/** SPRSH / snIN7 封面：432×432，圆角 20，保留共享元素锚点 */
 export default memo(({ componentId }: { componentId: string }) => {
   useWindowSize()
   const theme = useTheme()
@@ -27,8 +27,8 @@ export default memo(({ componentId }: { componentId: string }) => {
 
   return (
     <View style={{
-      width: px(464),
-      height: px(464),
+      width: px(432),
+      height: px(432),
       borderRadius: px(20),
       backgroundColor: theme.bg,
       shadowColor: theme['shadow-strong'],

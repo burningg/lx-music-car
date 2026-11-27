@@ -19,7 +19,7 @@ import Lyric from './Lyric'
 import LyricHeader from './LyricHeader'
 import Queue from './Queue'
 
-// SPRSH：1920×1080，464px 封面，104px 栏距；歌词区增加右侧和底部留白。
+// SPRSH：1920×1080，464px 信息栏（lAYoo：432px 封面 + 歌曲信息，底部对齐），104px 栏距；歌词区增加右侧和底部留白。
 export default memo(({ componentId }: { componentId: string }) => {
   useWindowSize()
   const [lyricsVisible, setLyricsVisible] = useState(true)
@@ -65,7 +65,7 @@ export default memo(({ componentId }: { componentId: string }) => {
         <View style={{ flex: 1, paddingTop: px(48), paddingHorizontal: px(72), paddingBottom: px(44), gap: px(32) }}>
           <View style={{ flex: 1, minHeight: 0, flexDirection: 'row', alignItems: 'center', justifyContent: lyricsVisible ? 'flex-start' : 'center', gap: px(104) }}>
             {!fullscreen ? (
-              <View style={{ width: px(464), flexShrink: 0, gap: px(28) }}>
+              <View style={{ width: px(464), flexShrink: 0, alignSelf: 'stretch', justifyContent: 'flex-end', paddingBottom: px(4), gap: px(24) }}>
                 <Cover componentId={componentId} />
                 <Meta componentId={componentId} />
               </View>

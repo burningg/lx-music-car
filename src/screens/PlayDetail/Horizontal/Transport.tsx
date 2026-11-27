@@ -47,6 +47,8 @@ export default memo(() => {
   }, [playMode, t])
 
   const loopActive = playMode == MUSIC_TOGGLE_MODE.listLoop || playMode == MUSIC_TOGGLE_MODE.singleLoop
+  // AHpf9：白天 #E8562A 在浅底上做 20px 文字对比度不足，激活标签用设计稿深橙 #A93616；图标仍用 accent。
+  const accentLabel = theme.isDark ? theme.accent : '#A93616'
 
   return (
     <View style={{ width: px(576), height: px(112), flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: px(24) }}>
@@ -56,7 +58,7 @@ export default memo(() => {
         labelSize={20}
         selected={playMode == MUSIC_TOGGLE_MODE.random}
         color={playMode == MUSIC_TOGGLE_MODE.random ? theme.accent : theme['text-2']}
-        labelColor={playMode == MUSIC_TOGGLE_MODE.random ? theme.accent : theme['text-2']}
+        labelColor={playMode == MUSIC_TOGGLE_MODE.random ? accentLabel : theme['text-2']}
         onPress={toggleShuffle}
       />
       <IconButton icon="ph-skip-back-fill" iconSize={44} size={88} background={theme.glass} color={theme['text-1']} accessibilityLabel={t('play_prev')} onPress={handlePlayPrev} />
@@ -77,7 +79,7 @@ export default memo(() => {
         labelSize={20}
         selected={loopActive}
         color={loopActive ? theme.accent : theme['text-2']}
-        labelColor={loopActive ? theme.accent : theme['text-2']}
+        labelColor={loopActive ? accentLabel : theme['text-2']}
         onPress={nextPlayMode}
       />
     </View>
