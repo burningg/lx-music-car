@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { navigations, popToRoot } from '@/navigation'
-import { useNavActiveId } from '@/store/common/hook'
+import { useNavActiveId, useStatusbarHeight } from '@/store/common/hook'
 import { useSettingValue } from '@/store/setting/hook'
 import { useTheme } from '@/store/theme/hook'
 import commonState from '@/store/common/state'
@@ -88,6 +88,7 @@ export default memo(({ componentId, activeId }: NavRailProps) => {
   const t = useI18n()
   const theme = useTheme()
   const time = useClock()
+  const statusBarHeight = useStatusbarHeight()
   const navActiveId = useNavActiveId()
   const showBackBtn = useSettingValue('common.showBackBtn')
   const showExitBtn = useSettingValue('common.showExitBtn')
@@ -109,7 +110,9 @@ export default memo(({ componentId, activeId }: NavRailProps) => {
     <View style={{
       width: px(layout.width),
       height: '100%',
-      paddingVertical: px(40),
+      // 状态栏为 translucent，非全屏（车机系统栏覆盖）时需要让出状态栏高度，避免时间被遮挡
+      paddingTop: px(40) + statusBarHeight,
+      paddingBottom: px(40),
       alignItems: 'center',
       justifyContent: 'space-between',
       backgroundColor: theme['rail-bg'],
