@@ -24,6 +24,7 @@ import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.UiThreadUtil;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.WritableNativeArray;
@@ -332,6 +333,19 @@ public class UtilsModule extends ReactContextBaseJavaModule {
   //      );
   //    });
   //  }
+
+  /** 切换全屏模式（隐藏系统栏），开关由原生端持久化，下次启动直接生效 */
+  @ReactMethod
+  public void setFullscreen(boolean enabled) {
+    FullscreenHelper.setEnabled(reactContext, enabled);
+    UiThreadUtil.runOnUiThread(() -> FullscreenHelper.apply(reactContext.getCurrentActivity()));
+  }
+
+  /** 重新应用当前全屏状态（页面切换后导航库可能重新显示系统栏） */
+  @ReactMethod
+  public void applyFullscreen() {
+    UiThreadUtil.runOnUiThread(() -> FullscreenHelper.apply(reactContext.getCurrentActivity()));
+  }
 
   @ReactMethod
   public void getWindowSize(Promise promise) {

@@ -3,6 +3,8 @@
 import playerState from '@/store/player/state'
 import { prefetch } from '@/components/common/ImageBackground'
 import { setBgPic } from '@/core/common'
+import { Navigation } from 'react-native-navigation'
+import { applyFullscreen, setFullscreen } from '@/utils/nativeModules/utils'
 
 // const handleUpdateSourceNmaes = () => {
 //   const prefix = settingState.setting['common.sourceNameType'] == 'real' ? 'source_' : 'source_alias_'
@@ -57,7 +59,19 @@ export default async(setting: LX.AppSetting) => {
     //   setPic(null)
     // }
   }
+  let isFullscreen = setting['common.fullscreen']
+  // 同步给原生端（原生端已持久化，这里保证 JS 设置与原生一致，例如恢复备份后）
+  setFullscreen(isFullscreen)
+  // 页面切换时导航库会按页面选项重新设置状态栏，全屏模式下需重新隐藏
+  Navigation.events().registerComponentDidAppearListener(() => {
+    if (isFullscreen) applyFullscreen()
+  })
+
   const handleConfigUpdate = (keys: Array<keyof LX.AppSetting>, setting: Partial<LX.AppSetting>) => {
+    if (keys.includes('common.fullscreen')) {
+      isFullscreen = setting['common.fullscreen']!
+      setFullscreen(isFullscreen)
+    }
     if (!keys.includes('theme.dynamicBg')) return
     isDynamicBg = setting['theme.dynamicBg']!
     if (isDynamicBg) {

@@ -23,6 +23,15 @@ export const screenUnkeepAwake = () => {
 
 export const getWIFIIPV4Address = UtilsModule.getWIFIIPV4Address as () => Promise<string>
 
+/** 切换全屏模式（隐藏系统栏），原生端会持久化该开关 */
+export const setFullscreen = (enabled: boolean) => {
+  UtilsModule.setFullscreen(enabled)
+}
+/** 重新应用当前全屏状态 */
+export const applyFullscreen = () => {
+  UtilsModule.applyFullscreen()
+}
+
 export const getDeviceName = async(): Promise<string> => {
   return UtilsModule.getDeviceName().then((deviceName: string) => deviceName || 'Unknown')
 }

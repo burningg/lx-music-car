@@ -338,6 +338,8 @@
   "setting_basic_allow_progress_bar_seek": "允许通过底栏进度条调整播放进度",
   "setting_basic_always_keep_statusbar_height": "总是保留状态栏高度",
   "setting_basic_always_keep_statusbar_height_tip": "默认情况下，软件会动态判断是否需要为系统状态栏保留间距，但如果在你的设备上出现软件可交互内容与状态栏内容显示重叠的情况，可以启用该选项以始终为系统状态栏保留空间。",
+  "setting_basic_fullscreen": "全屏模式",
+  "setting_basic_fullscreen_tip": "隐藏系统状态栏和导航栏，让软件占满屏幕。从屏幕边缘滑动可临时呼出系统栏，分屏时自动恢复显示。部分车机系统可能不支持隐藏系统栏。",
   "setting_basic_animation": "弹出层随机动画",
   "setting_basic_auto_hide_play_bar": "弹出键盘时自动隐藏播放栏",
   "setting_basic_drawer_layout_position": "导航、收藏列表弹出方向",

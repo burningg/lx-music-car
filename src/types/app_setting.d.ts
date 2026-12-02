@@ -77,6 +77,11 @@ declare global {
       'common.alwaysKeepStatusbarHeight': boolean
 
       /**
+       * 全屏模式（隐藏系统状态栏和导航栏）
+       */
+      'common.fullscreen': boolean
+
+      /**
        * 主题id
        */
       'theme.id': string
