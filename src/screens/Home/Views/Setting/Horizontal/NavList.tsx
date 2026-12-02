@@ -13,6 +13,7 @@ const ICONS: Record<SettingScreenIds, string> = {
   search: 'lucide-search',
   list: 'lucide-list',
   sync: 'lucide-refresh-cw',
+  assistant: 'lucide-sparkles',
   backup: 'lucide-archive',
   other: 'lucide-sliders-horizontal',
   version: 'lucide-download',

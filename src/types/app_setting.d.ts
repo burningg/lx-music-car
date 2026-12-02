@@ -355,6 +355,26 @@ declare global {
        * 是否启用同步
        */
       'sync.enable': boolean
+
+      /**
+       * 是否启用 AI 语音助手
+       */
+      'assistant.enable': boolean
+
+      /**
+       * AI 服务地址（OpenAI 兼容格式），默认 DeepSeek
+       */
+      'assistant.baseUrl': string
+
+      /**
+       * AI 服务 API Key（仅存本地，备份导出时剔除）
+       */
+      'assistant.apiKey': string
+
+      /**
+       * AI 模型名
+       */
+      'assistant.model': string
     }
   }
 }

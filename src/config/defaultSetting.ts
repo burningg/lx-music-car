@@ -79,6 +79,11 @@ const defaultSetting: LX.AppSetting = {
   'theme.hideBgDark': false,
   'theme.dynamicBg': false,
   'theme.fontShadow': false,
+
+  'assistant.enable': false,
+  'assistant.baseUrl': 'https://api.deepseek.com',
+  'assistant.apiKey': '',
+  'assistant.model': 'deepseek-v4.1-flash',
 }
 
 

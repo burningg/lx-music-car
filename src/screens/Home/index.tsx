@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import PageContent from '@/components/PageContent'
+import AssistantHost from '@/components/AssistantHost'
 import { setComponentId } from '@/core/common'
 import { COMPONENT_IDS } from '@/config/constant'
 import Horizontal from './Horizontal'
@@ -26,6 +27,7 @@ export default ({ componentId }: Props) => {
   return (
     <PageContent>
       <Horizontal />
+      <AssistantHost />
     </PageContent>
   )
 }

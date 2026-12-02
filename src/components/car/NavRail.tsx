@@ -9,6 +9,7 @@ import playerState from '@/store/player/state'
 import { exitApp, setNavActiveId } from '@/core/common'
 import { confirmDialog, exitApp as backHome } from '@/utils/tools'
 import { type NAV_ID_Type } from '@/config/constant'
+import { useI18n } from '@/lang'
 import { px } from '@/utils/pixelRatio'
 import useWindowSize from '@/utils/hooks/useWindowSize'
 import CarText from './CarText'
@@ -49,7 +50,7 @@ const handleExit = () => {
   })
 }
 
-const RailButton = ({ icon, active, size, radius, iconSize, idleBackground, idleColor, onPress }: {
+const RailButton = ({ icon, active, size, radius, iconSize, idleBackground, idleColor, accessibilityLabel, onPress }: {
   icon: string
   active: boolean
   size: number
@@ -57,6 +58,7 @@ const RailButton = ({ icon, active, size, radius, iconSize, idleBackground, idle
   iconSize: number
   idleBackground?: string
   idleColor?: string
+  accessibilityLabel?: string
   onPress: () => void
 }) => {
   const theme = useTheme()
@@ -64,6 +66,8 @@ const RailButton = ({ icon, active, size, radius, iconSize, idleBackground, idle
     <TouchableOpacity
       activeOpacity={0.6}
       disabled={active}
+      accessibilityRole={accessibilityLabel ? 'button' : undefined}
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={{
         width: px(size),
@@ -81,11 +85,13 @@ const RailButton = ({ icon, active, size, radius, iconSize, idleBackground, idle
 
 export default memo(({ componentId, activeId }: NavRailProps) => {
   useWindowSize()
+  const t = useI18n()
   const theme = useTheme()
   const time = useClock()
   const navActiveId = useNavActiveId()
   const showBackBtn = useSettingValue('common.showBackBtn')
   const showExitBtn = useSettingValue('common.showExitBtn')
+  const showAssistantBtn = useSettingValue('assistant.enable')
   const currentId: RailId = activeId ?? navActiveId
   const layout = RAIL_LAYOUT
 
@@ -117,6 +123,7 @@ export default memo(({ componentId, activeId }: NavRailProps) => {
         ))}
       </View>
       <View style={{ gap: px(18), alignItems: 'center' }}>
+        {showAssistantBtn ? <RailButton icon="lucide-sparkles" active={false} size={56} radius={28} iconSize={22} accessibilityLabel={t('assistant_button')} onPress={() => { global.app_event.assistantTrigger() }} /> : null}
         {showBackBtn ? <RailButton icon="home" active={false} size={56} radius={28} iconSize={22} onPress={backHome} /> : null}
         {showExitBtn ? <RailButton icon="exit2" active={false} size={56} radius={28} iconSize={22} onPress={handleExit} /> : null}
         <RailButton icon="lucide-layout-grid" active={currentId == 'nav_setting'} size={layout.settingsSize} radius={layout.settingsRadius} iconSize={layout.settingsIconSize} idleBackground={theme.glass} onPress={() => { handlePress('nav_setting') }} />

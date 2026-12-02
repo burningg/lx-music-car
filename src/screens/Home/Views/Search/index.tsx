@@ -54,6 +54,8 @@ export default () => {
   const listRef = useRef<ListType>(null)
   const [availableHeight, setAvailableHeight] = useState(0)
   const [inputLayout, setInputLayout] = useState<LayoutRectangle | null>(null)
+  // 事件监听只注册一次，通过 ref 始终调用最新的 handleSearch
+  const handleSearchRef = useRef<(text: string) => void>(() => {})
   const searchInfo = useRef<SearchInfo>({ temp_source: 'kw', source: 'kw', searchType: 'music' })
 
   useEffect(() => {
@@ -79,10 +81,26 @@ export default () => {
       void saveSearchSetting({ type })
       listRef.current?.loadList(searchState.searchText, searchInfo.current.source, type)
     }
+    // AI 助手发起的搜索：和手动搜索走同一条路径（handleSearch），界面表现一致
+    const handleAssistantSearch = (text: string, type: SearchType, source?: string) => {
+      searchInfo.current.searchType = type
+      void saveSearchSetting({ type })
+      if (source && source != searchInfo.current.source) {
+        searchInfo.current.source = source as SearchInfo['source']
+        void saveSearchSetting({ source: source as SearchInfo['source'] })
+        headerBarRef.current?.setSourceList(
+          (type == 'music' ? searchMusicState.sources : searchSonglistState.sources) as Parameters<HeaderBarType['setSourceList']>[0],
+          source as Parameters<HeaderBarType['setSourceList']>[1],
+        )
+      }
+      handleSearchRef.current(text)
+    }
     global.app_event.on('searchTypeChanged', handleTypeChange)
+    global.app_event.on('assistantSearch', handleAssistantSearch)
 
     return () => {
       global.app_event.off('searchTypeChanged', handleTypeChange)
+      global.app_event.off('assistantSearch', handleAssistantSearch)
     }
   }, [])
 
@@ -111,6 +129,7 @@ export default () => {
     void addHistoryWord(text)
     listRef.current?.loadList(text, searchInfo.current.source, searchInfo.current.searchType)
   }
+  handleSearchRef.current = handleSearch
   const handleShowTipList: HeaderBarProps['onShowTipList'] = () => {
     searchTipListRef.current?.show()
   }

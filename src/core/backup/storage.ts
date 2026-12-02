@@ -44,7 +44,13 @@ const buildRestoreRecords = (backup: AppBackup, previous: Records): Records => {
   const data = backup.data
   const oldSetting = previous.find(([key]) => key === keys.setting)?.[1] as Partial<LX.AppSetting> | undefined
   const records: Records = [
-    [keys.setting, { ...data.setting, 'sync.enable': false, 'common.isAgreePact': oldSetting?.['common.isAgreePact'] === true }],
+    [keys.setting, {
+      ...data.setting,
+      'sync.enable': false,
+      'common.isAgreePact': oldSetting?.['common.isAgreePact'] === true,
+      // 备份不含 API Key，恢复时保留本机已有的，避免恢复后助手失效
+      'assistant.apiKey': oldSetting?.['assistant.apiKey'] ?? '',
+    }],
     [keys.fontSize, data.fontSize],
     [keys.theme, data.themes],
     [keys.dislikeList, data.dislikeRules],

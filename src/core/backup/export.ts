@@ -10,6 +10,8 @@ import { APP_BACKUP_TYPE, APP_BACKUP_VERSION, parseAppBackup } from './format'
 export const createAppBackup = async() => {
   // Settings may still be waiting for a throttled disk write. Snapshot live values.
   const setting = { ...settingState.setting }
+  // API Key 是个人凭据，不写入备份文件（备份可能被分享或上传）
+  setting['assistant.apiKey'] = ''
   const fontSize = commonState.fontSize
   const userList = listState.userList.map(info => ({ ...info }))
   const apis = userApiState.list.map(info => ({ ...info }))

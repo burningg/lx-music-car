@@ -1,0 +1,136 @@
+import { type Message } from '@/lang'
+import { AssistantError, chatCompletion, isAssistantReady, isNetworkError, type ChatMessage } from './client'
+import { matchQuickIntent } from './quickIntent'
+import { SESSION_IDLE_TIMEOUT, clearSession } from './session'
+import { executeTool, getToolDefinitions } from './tools'
+import { getCurrentPageLabel } from './tools/navigation'
+import { getMyPlaylistNames } from './tools/mylist'
+import { getCurrentSong } from './tools/player'
+import playerState from '@/store/player/state'
+
+/** 单次对话里最多执行几轮工具调用 */
+export const MAX_TOOL_ROUNDS = 5
+/** 保留最近几轮对话，用于“播放第二首”这类追问 */
+const MAX_HISTORY_TURNS = 6
+const MAX_PLAYLIST_NAMES = 30
+const MAX_REPLY_LENGTH = 80
+
+// 一轮 = 用户一句话 + 之间的工具调用 + 助手最终回复
+let history: ChatMessage[][] = []
+let lastActiveAt = 0
+let currentRun = 0
+const touch = () => { lastActiveAt = Date.now() }
+
+const buildSystemPrompt = () => {
+  const song = getCurrentSong()
+  const playing = song ? `${song.name} - ${song.singer}（${playerState.isPlay ? '播放中' : '已暂停'}）` : '无'
+  const names = getMyPlaylistNames().slice(0, MAX_PLAYLIST_NAMES).map(name => name.slice(0, 20)).join('、') || '无'
+  return [
+    '你是车载音乐播放器的语音助手，用户正在开车。',
+    '回复必须极短：不超过 20 个字，纯文本，不用表情、序号或列表，因为回复会被朗读。用与用户相同的语言回复。',
+    '规则：',
+    '1. 所有操作必须通过工具完成，不能没调用工具就说已完成。工具返回失败时如实说明原因。',
+    '2. “这首”“第二个”等指代，按最近一次工具返回的结果理解，序号从 1 开始。',
+    '3. 用户想听某首歌或某位歌手时，调用 search_music 且 autoplay=true；只想看搜索结果时不设 autoplay。',
+    '4. 歌单名交给工具去匹配，不要自己猜 id。工具返回多个候选时，念出候选名字让用户选。',
+    '5. 与音乐播放和应用操作无关的请求，简短说明你只能控制音乐播放。',
+    '6. 语音识别可能有错别字，按发音相近的常见歌名、歌手理解。',
+    '当前状态：',
+    `- 当前页面：${getCurrentPageLabel()}`,
+    `- 正在播放：${playing}`,
+    `- 我的歌单：${names}`,
+  ].join('\n')
+}
+
+const t = (key: keyof Message) => global.i18n.t(key)
+
+/** 把底层错误翻译成一句可朗读的本地化提示 */
+export const describeError = (err: unknown): string => {
+  if (err instanceof AssistantError) {
+    switch (err.code) {
+      case 'config': return t('assistant_error_config')
+      case 'network':
+      case 'timeout': return t('assistant_error_network')
+      case 'http':
+        return err.status == 401 || err.status == 403 ? t('assistant_error_auth') : t('assistant_error_service')
+      default: return t('assistant_error_service')
+    }
+  }
+  return t('assistant_error_unknown')
+}
+
+const trimHistory = () => {
+  if (history.length > MAX_HISTORY_TURNS) history = history.slice(-MAX_HISTORY_TURNS)
+}
+
+const stringifyToolResult = (result: Awaited<ReturnType<typeof executeTool>>) => JSON.stringify(result)
+
+/**
+ * 处理一句用户指令，返回要呈现给用户的回复。
+ * 先走本地快捷指令（不联网）；没匹配上再交给模型，模型可调用工具，最多 MAX_TOOL_ROUNDS 轮。
+ * 返回 null 表示这次请求已被新的请求取代，不需要再回复。
+ */
+export const runAssistant = async(userText: string): Promise<string | null> => {
+  const text = userText.trim()
+  if (!text) return null
+  const runId = ++currentRun
+  const now = Date.now()
+  if (now - lastActiveAt > SESSION_IDLE_TIMEOUT) {
+    history = []
+    clearSession()
+  }
+  touch()
+
+  const quick = matchQuickIntent(text)
+  if (quick) {
+    const result = await executeTool(quick.tool, quick.args)
+    touch()
+    return runId == currentRun ? result.message : null
+  }
+
+  if (!isAssistantReady()) return t('assistant_error_config')
+
+  const turn: ChatMessage[] = [{ role: 'user', content: text }]
+  try {
+    const tools = getToolDefinitions()
+    let lastToolMessage = ''
+    // 多一次不带工具的请求：用满工具轮数后强制模型给出文字结论
+    for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+      const messages: ChatMessage[] = [{ role: 'system', content: buildSystemPrompt() }, ...history.flat(), ...turn]
+      const result = await chatCompletion(messages, round < MAX_TOOL_ROUNDS ? tools : undefined)
+      if (runId != currentRun) return null
+
+      if (!result.toolCalls.length) {
+        const reply = (result.content ?? '').trim().slice(0, MAX_REPLY_LENGTH) || lastToolMessage || t('assistant_error_unknown')
+        turn.push({ role: 'assistant', content: reply })
+        history.push(turn)
+        trimHistory()
+        touch()
+        return reply
+      }
+
+      turn.push({ role: 'assistant', content: result.content, tool_calls: result.toolCalls })
+      for (const call of result.toolCalls) {
+        const toolResult = await executeTool(call.function.name, call.function.arguments)
+        if (runId != currentRun) return null
+        lastToolMessage = toolResult.message
+        turn.push({ role: 'tool', tool_call_id: call.id, content: stringifyToolResult(toolResult) })
+      }
+    }
+    return lastToolMessage || t('assistant_error_unknown')
+  } catch (err) {
+    if (runId != currentRun) return null
+    console.log('[assistant] run failed:', err instanceof Error ? err.message : err)
+    // 网络不可用：本地快捷指令已在上面尝试过，这里只提示
+    if (isNetworkError(err)) return t('assistant_error_network')
+    return describeError(err)
+  }
+}
+
+/** 清空对话上下文（例如关闭助手、更换 Key 时） */
+export const resetConversation = () => {
+  history = []
+  lastActiveAt = 0
+  clearSession()
+}
+

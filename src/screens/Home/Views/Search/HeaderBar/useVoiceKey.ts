@@ -3,8 +3,10 @@ import { AppState, Platform } from 'react-native'
 import { COMPONENT_IDS } from '@/config/constant'
 import commonState from '@/store/common/state'
 import { onVoiceKey } from '@/utils/nativeModules/voiceKey'
+import { isAssistantReady } from '@/core/assistant/client'
 
 // Page policy stays outside the reusable speech recognizer.
+// 助手开启并配置完成后，语音键由 AssistantHost 在所有页面接管，这里不再重复响应。
 export default (onPress: () => void) => {
   const onPressRef = useRef(onPress)
   onPressRef.current = onPress
@@ -13,7 +15,7 @@ export default (onPress: () => void) => {
     if (Platform.OS != 'android') return
     let disposed = false
     let removeVoiceKey: (() => void) | undefined
-    const isSearchVisible = () => !disposed && AppState.currentState == 'active' &&
+    const isSearchVisible = () => !disposed && !isAssistantReady() && AppState.currentState == 'active' &&
       commonState.navActiveId == 'nav_search' && !!commonState.componentIds[COMPONENT_IDS.home] &&
       Object.keys(commonState.componentIds).length == 1
     const update = () => {

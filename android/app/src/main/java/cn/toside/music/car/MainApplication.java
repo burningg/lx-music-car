@@ -10,6 +10,7 @@ import com.reactnativenavigation.react.NavigationReactNativeHost;
 import java.util.List;
 
 import cn.toside.music.car.speech.SpeechRecognitionPackage;
+import cn.toside.music.car.tts.TextToSpeechPackage;
 import cn.toside.music.car.cache.CachePackage;
 import cn.toside.music.car.crypto.CryptoPackage;
 import cn.toside.music.car.lyric.LyricPackage;
@@ -33,6 +34,7 @@ public class MainApplication extends NavigationApplication {
           // packages.add(new MyReactNativePackage());
           packages.add(new CachePackage());
           packages.add(new SpeechRecognitionPackage());
+          packages.add(new TextToSpeechPackage());
           packages.add(new LyricPackage());
           packages.add(new UtilsPackage());
           packages.add(new CryptoPackage());

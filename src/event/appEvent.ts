@@ -170,6 +170,23 @@ export class AppEvent extends Event {
     this.emit('searchTypeChanged', type)
   }
 
+  /**
+   * AI 助手发起的搜索：搜索页收到后按手动搜索的流程更新输入框、类型、音源与结果列表
+   * @param text 搜索关键词
+   * @param type 搜索类型
+   * @param source 音源，不传则沿用搜索页当前音源
+   */
+  assistantSearch(text: string, type: SearchType, source?: string) {
+    this.emit('assistantSearch', text, type, source)
+  }
+
+  /**
+   * 手动唤起 AI 助手（导航栏助手按钮）。方向盘语音键由 AssistantHost 直接监听，不走这里
+   */
+  assistantTrigger() {
+    this.emit('assistantTrigger')
+  }
+
   jumpListPosition() {
     if (commonState.navActiveId == 'nav_love') {
       this.emit('jumpListPosition')

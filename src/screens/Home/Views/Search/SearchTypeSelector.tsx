@@ -20,6 +20,14 @@ export default () => {
     })
   }, [])
 
+  // AI 助手发起搜索时，分段控件也要跟着切换
+  useEffect(() => {
+    const handleAssistantSearch = (_text: string, type: SearchType) => { setType(type) }
+    global.app_event.on('assistantSearch', handleAssistantSearch)
+    return () => {
+      global.app_event.off('assistantSearch', handleAssistantSearch)
+    }
+  }, [])
   const list = useMemo(() => {
     return SEARCH_TYPE_LIST.map(type => ({ label: t(`search_type_${type}`), id: type }))
   }, [t])
