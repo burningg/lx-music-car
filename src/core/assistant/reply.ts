@@ -1,5 +1,6 @@
 import { AccessibilityInfo } from 'react-native'
-import { speakText, stopSpeaking } from '@/utils/nativeModules/textToSpeech'
+import { drainSpeechLogs, speakText, stopSpeaking } from '@/utils/nativeModules/textToSpeech'
+import { log } from '@/utils/log'
 import { toast } from '@/utils/tools'
 
 /** 朗读最长等待时间，避免系统引擎异常时一直卡住后续流程 */
@@ -26,14 +27,24 @@ export const presentReply = async(text: string): Promise<void> => {
     screenReader = await AccessibilityInfo.isScreenReaderEnabled()
   } catch {}
   if (screenReader) {
+    log.info('[tts] screen reader is on, announcing via TalkBack')
     AccessibilityInfo.announceForAccessibility(message)
     return
   }
+  const language = getSpeechLanguage(message)
+  let timer: ReturnType<typeof setTimeout> | undefined
   const spoken = await Promise.race([
-    speakText(message, getSpeechLanguage(message)),
-    new Promise<boolean>(resolve => setTimeout(() => { resolve(true) }, SPEAK_TIMEOUT)),
+    speakText(message, language),
+    new Promise<'timeout'>(resolve => { timer = setTimeout(() => { resolve('timeout') }, SPEAK_TIMEOUT) }),
   ])
-  if (!spoken) AccessibilityInfo.announceForAccessibility(message)
+  clearTimeout(timer)
+  // 写进应用内日志（设置 → 其他 → 查看日志），车机上不接 adb 也能看到 TTS 卡在哪一步
+  log.info(`[tts] lang=${language} result=${String(spoken)}`)
+  for (const line of await drainSpeechLogs()) log.info(`[tts] ${line}`)
+  if (spoken === false) {
+    log.warn('[tts] system TTS did not speak, falling back to accessibility announcement')
+    AccessibilityInfo.announceForAccessibility(message)
+  }
 }
 
 export const stopReply = () => {

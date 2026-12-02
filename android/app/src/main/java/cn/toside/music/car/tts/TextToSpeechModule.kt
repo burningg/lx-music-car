@@ -10,6 +10,8 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.util.Log
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -37,21 +39,49 @@ class TextToSpeechModule(private val context: ReactApplicationContext) : ReactCo
     private val pendingUtterances = HashMap<String, Promise>()
     private var utteranceCounter = 0
     private var focusRequest: AudioFocusRequest? = null
+    /** Recent diagnostics, drained by JS into the in-app log so they can be read on the head unit without adb. */
+    private val diagLines = ArrayDeque<String>()
+
+    private fun diag(warn: Boolean, msg: String) {
+        if (warn) Log.w(TAG, msg) else Log.d(TAG, msg)
+        synchronized(diagLines) {
+            diagLines.addLast(msg)
+            while (diagLines.size > MAX_DIAG) diagLines.removeFirst()
+        }
+    }
+
+    @ReactMethod
+    fun drainLogs(promise: Promise) {
+        val lines = Arguments.createArray()
+        synchronized(diagLines) {
+            for (line in diagLines) lines.pushString(line)
+            diagLines.clear()
+        }
+        promise.resolve(lines)
+    }
 
     override fun getName() = "TextToSpeechModule"
 
+    companion object {
+        private const val TAG = "LxTts"
+        private const val MAX_DIAG = 60
+    }
+
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
-        // Another app took focus for good (e.g. a phone call): stop talking instead of overlapping it.
-        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) main.post { stopInternal() }
+        diag(false, "audio focus change: $change")
+        // A transient loss is typically a phone call or navigation prompt: stop instead of overlapping it.
+        // A permanent loss is usually our own player starting the song the user just asked for;
+        // replies are short, so let them finish instead of cutting them off at the first word.
+        if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) main.post { stopInternal() }
     }
 
     private val progressListener = object : UtteranceProgressListener() {
-        override fun onStart(utteranceId: String?) {}
-        override fun onDone(utteranceId: String?) { settle(utteranceId, true) }
+        override fun onStart(utteranceId: String?) { diag(false, "onStart $utteranceId") }
+        override fun onDone(utteranceId: String?) { diag(false, "onDone $utteranceId"); settle(utteranceId, true) }
         @Deprecated("Deprecated in Java")
-        override fun onError(utteranceId: String?) { settle(utteranceId, false) }
-        override fun onError(utteranceId: String?, errorCode: Int) { settle(utteranceId, false) }
-        override fun onStop(utteranceId: String?, interrupted: Boolean) { settle(utteranceId, false) }
+        override fun onError(utteranceId: String?) { diag(true, "onError $utteranceId"); settle(utteranceId, false) }
+        override fun onError(utteranceId: String?, errorCode: Int) { diag(true, "onError $utteranceId code=$errorCode"); settle(utteranceId, false) }
+        override fun onStop(utteranceId: String?, interrupted: Boolean) { diag(false, "onStop $utteranceId interrupted=$interrupted"); settle(utteranceId, false) }
     }
 
     @ReactMethod
@@ -74,21 +104,22 @@ class TextToSpeechModule(private val context: ReactApplicationContext) : ReactCo
             }
             ensureEngine { tts ->
                 if (tts == null || invalidated) {
+                    diag(true, "engine unavailable, not speaking")
                     promise.resolve(false)
                     return@ensureEngine
                 }
                 val locale = Locale.forLanguageTag(language)
-                if (tts.isLanguageAvailable(locale) < TextToSpeech.LANG_AVAILABLE) {
-                    promise.resolve(false)
-                    return@ensureEngine
-                }
                 // A new reply replaces whatever is still being spoken.
                 stopInternal()
-                tts.language = locale
+                // Don't give up when the engine reports missing voice data: engines such as Google TTS
+                // can often still speak (network voice or a close variant). Log it so failures are visible.
+                val langResult = tts.setLanguage(locale)
+                if (langResult < TextToSpeech.LANG_AVAILABLE) diag(true, "language $language not fully available ($langResult), speaking anyway")
                 val id = "assistant-" + (++utteranceCounter)
                 pendingUtterances[id] = promise
                 requestFocus()
                 val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id)
+                diag(result != TextToSpeech.SUCCESS, "speak($id, $language, voice=${tts.voice?.name}) -> $result")
                 if (result != TextToSpeech.SUCCESS) settle(id, false)
             }
         }
@@ -125,6 +156,7 @@ class TextToSpeechModule(private val context: ReactApplicationContext) : ReactCo
         created = TextToSpeech(context.applicationContext) { status ->
             main.post {
                 initializing = false
+                diag(status != TextToSpeech.SUCCESS, "engine init status=$status engine=${created?.defaultEngine}")
                 val tts = created
                 if (status == TextToSpeech.SUCCESS && tts != null && !invalidated) {
                     tts.setAudioAttributes(speechAttributes)
@@ -150,7 +182,8 @@ class TextToSpeechModule(private val context: ReactApplicationContext) : ReactCo
                     .setOnAudioFocusChangeListener(focusListener, main)
                     .build()
             }
-            audioManager.requestAudioFocus(focusRequest!!)
+            val granted = audioManager.requestAudioFocus(focusRequest!!)
+            diag(false, "request audio focus -> $granted")
         } else {
             @Suppress("DEPRECATION")
             audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
