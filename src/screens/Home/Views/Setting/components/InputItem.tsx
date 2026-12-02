@@ -7,6 +7,8 @@ import { useTheme } from '@/store/theme/hook'
 import { CarText } from '@/components/car'
 import { px } from '@/utils/pixelRatio'
 
+type FocusEvent = Parameters<NonNullable<InputProps['onFocus']>>[0]
+type BlurEvent = Parameters<NonNullable<InputProps['onBlur']>>[0]
 
 export interface InputItemProps extends InputProps {
   value: string
@@ -14,8 +16,9 @@ export interface InputItemProps extends InputProps {
   onChanged: (text: string, callback: (vlaue: string) => void) => void
 }
 
-export default memo(({ value, label, onChanged, ...props }: InputItemProps) => {
+export default memo(({ value, label, onChanged, onFocus, onBlur, editable, style, ...props }: InputItemProps) => {
   const [text, setText] = useState(value)
+  const [focused, setFocused] = useState(false)
   const textRef = useRef(value)
   const isMountRef = useRef(false)
   const inputRef = useRef<InputType>(null)
@@ -62,37 +65,68 @@ export default memo(({ value, label, onChanged, ...props }: InputItemProps) => {
     setText(text)
     textRef.current = text
   }
+  const handleFocus = (event: FocusEvent) => {
+    setFocused(true)
+    onFocus?.(event)
+  }
+  const handleBlur = (event: BlurEvent) => {
+    setFocused(false)
+    saveValue()
+    onBlur?.(event)
+  }
+  const disabled = editable === false
   return (
-    <View style={{ gap: px(8), marginBottom: px(8) }}>
+    <View style={styles.container}>
       <CarText size={15} color={theme['text-2']}>{label}</CarText>
-      <Input
-        value={text}
-        ref={inputRef}
-        onChangeText={handleSetSelectMode}
-        size={17}
-        style={{ ...styles.input, color: theme['text-1'], backgroundColor: theme.glass, borderColor: theme.hairline }}
-        {...props}
-        onBlur={saveValue}
-       />
+      <View style={styles.inputRow}>
+        <Input
+          {...props}
+          value={text}
+          ref={inputRef}
+          editable={editable}
+          onChangeText={handleSetSelectMode}
+          size={17}
+          placeholderTextColor={theme['text-3']}
+          selectionColor={theme.accent}
+          style={StyleSheet.flatten([
+            styles.input,
+            {
+              color: theme['text-1'],
+              backgroundColor: theme.glass,
+              borderColor: focused ? theme.accent : theme.hairline,
+              opacity: disabled ? 0.5 : 1,
+            },
+            style,
+          ])}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+        />
+      </View>
     </View>
   )
 })
 
 const styles = StyleSheet.create({
   container: {
-    paddingLeft: 25,
-    marginBottom: 15,
+    gap: px(10),
+    marginBottom: px(12),
   },
-  label: {
-    marginBottom: 2,
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   input: {
-    backgroundColor: 'rgba(0,0,0,0.2)',
     flexGrow: 1,
     flexShrink: 1,
-    borderRadius: 4,
-    // paddingTop: 3,
-    // paddingBottom: 3,
-    maxWidth: 300,
+    height: px(56),
+    maxWidth: px(560),
+    paddingTop: 0,
+    paddingBottom: 0,
+    paddingLeft: px(18),
+    paddingRight: px(18),
+    borderRadius: px(14),
+    borderWidth: px(1),
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
 })

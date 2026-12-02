@@ -29,6 +29,7 @@ const styles = createStyle({
     // height: '100%',
     // width: '100%',
     fontSize: 14,
+    includeFontPadding: false,
   },
   clearBtnContent: {
     flexGrow: 0,
@@ -118,6 +119,7 @@ export default forwardRef<InputType, InputProps>(({ onChangeText, onClearText, c
         style={StyleSheet.compose({ ...styles.input, color: theme['c-font'], fontSize: setSpText(size) }, style)}
         placeholderTextColor={theme['c-primary-dark-100-alpha-600']}
         selectionColor={theme['c-primary-light-100-alpha-300']}
+        underlineColorAndroid="transparent"
         ref={inputRef} {...props} />
       {/* <View style={styles.clearBtnContent}>
       <Animated.View style={{ ...styles.clearBtnContent, transform: [{ scale: scaleClearBtn }] }}> */}

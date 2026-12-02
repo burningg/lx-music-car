@@ -99,12 +99,21 @@ export const scaleSizeAbsHR = (size: number) => {
 const CAR_DESIGN_WIDTH = 1920
 const CAR_DESIGN_HEIGHT = 1080
 let carScale = 0
-windowSizeTools.onSizeChanged(() => {
+// 用于计算缩放的「稳定尺寸」。Android 使用 adjustResize，键盘弹出时根布局只会变矮、宽度不变，
+// 若直接用实时尺寸计算，整个界面会随键盘弹出而缩小。因此宽度不变时忽略高度变小，只接受变大。
+let stableSize = { width: 0, height: 0 }
+let isLayoutSizeReceived = false
+windowSizeTools.onSizeChanged(({ width, height }) => {
+  if (!width || !height) return
+  if (isLayoutSizeReceived && width == stableSize.width && height <= stableSize.height) return
+  // 首次收到布局尺寸、宽度变化（旋转/分屏）或高度变大（键盘收起）时才重新计算
+  isLayoutSizeReceived = true
+  stableSize = { width, height }
   carScale = 0
 })
 const getCarScale = () => {
   if (carScale) return carScale
-  const { width, height } = windowSizeTools.getSize()
+  const { width, height } = stableSize.width ? stableSize : windowSizeTools.getSize()
   if (!width || !height) return 1
   carScale = Math.min(Math.max(width, height) / CAR_DESIGN_WIDTH, Math.min(width, height) / CAR_DESIGN_HEIGHT)
   return carScale
