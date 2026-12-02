@@ -17,6 +17,7 @@ export interface ListMenuProps {
   onRename: (listInfo: LX.List.UserListInfo) => void
   onSort: (listInfo: LX.List.MyListInfo) => void
   onDuplicateMusic: (listInfo: LX.List.MyListInfo) => void
+  onMerge: (listInfo: LX.List.MyListInfo) => void
   onImport: (listInfo: LX.List.MyListInfo, index: number) => void
   onExport: (listInfo: LX.List.MyListInfo, index: number) => void
   onSync: (listInfo: LX.List.UserListInfo) => void
@@ -36,6 +37,7 @@ export default forwardRef<ListMenuType, ListMenuProps>(({
   onRename,
   onSort,
   onDuplicateMusic,
+  onMerge,
   onImport,
   onExport,
   onSync,
@@ -67,6 +69,7 @@ export default forwardRef<ListMenuType, ListMenuProps>(({
 
     return [
       { action: 'new', icon: 'lucide-plus', label: t('list_create') },
+      { action: 'merge', icon: 'lucide-folder-plus', label: t('list_merge') },
       { action: 'rename', icon: 'lucide-copy', disabled: !rename, label: t('list_rename') },
       { action: 'sort', icon: 'lucide-arrow-down-up', label: t('list_sort') },
       { action: 'duplicateMusic', icon: 'lucide-copy', label: t('lists__duplicate') },
@@ -103,6 +106,9 @@ export default forwardRef<ListMenuType, ListMenuProps>(({
         break
       case 'duplicateMusic':
         onDuplicateMusic(selectInfo.listInfo)
+        break
+      case 'merge':
+        onMerge(selectInfo.listInfo)
         break
       case 'import':
         onImport(selectInfo.listInfo, selectInfo.index)

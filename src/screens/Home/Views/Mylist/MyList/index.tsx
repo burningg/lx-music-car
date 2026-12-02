@@ -8,6 +8,7 @@ import ListImportExport, { type ListImportExportType } from './ListImportExport'
 import { handleRemove, handleSync } from './listAction'
 import ListMusicSort, { type ListMusicSortType } from './ListMusicSort'
 import DuplicateMusic, { type DuplicateMusicType } from './DuplicateMusic'
+import ListMerge, { type ListMergeType } from './ListMerge'
 import { useActiveListId, useMyList } from '@/store/list/hook'
 import { useTheme } from '@/store/theme/hook'
 import { useI18n } from '@/lang'
@@ -33,6 +34,7 @@ export default forwardRef<ListsPanelType, {}>((props, ref) => {
   const listNameEditRef = useRef<ListNameEditType>(null)
   const listMusicSortRef = useRef<ListMusicSortType>(null)
   const duplicateMusicRef = useRef<DuplicateMusicType>(null)
+  const listMergeRef = useRef<ListMergeType>(null)
   const listImportExportRef = useRef<ListImportExportType>(null)
 
   useEffect(() => {
@@ -87,6 +89,7 @@ export default forwardRef<ListsPanelType, {}>((props, ref) => {
       <ListNameEdit ref={listNameEditRef} />
       <ListMusicSort ref={listMusicSortRef} />
       <DuplicateMusic ref={duplicateMusicRef} />
+      <ListMerge ref={listMergeRef} />
       <ListImportExport ref={listImportExportRef} />
       <ListMenu
         ref={listMenuRef}
@@ -94,6 +97,7 @@ export default forwardRef<ListsPanelType, {}>((props, ref) => {
         onRename={info => { listNameEditRef.current?.show(info) }}
         onSort={info => { listMusicSortRef.current?.show(info) }}
         onDuplicateMusic={info => { duplicateMusicRef.current?.show(info) }}
+        onMerge={info => { listMergeRef.current?.show(info) }}
         onImport={(info, position) => { listImportExportRef.current?.import(info, position) }}
         onExport={(info, position) => { listImportExportRef.current?.export(info, position) }}
         onRemove={removeList}

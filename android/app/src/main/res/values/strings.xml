@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">LX Music Car</string>
+    <string name="voice_key_service_label">LX Music Car 方向盘语音键</string>
+    <string name="voice_key_service_description">开启后，在搜索页按方向盘语音键会打开本应用的语音搜索，而不是唤醒车机语音助手。其他页面和其他按键不受影响。本服务只读取按键，不读取屏幕内容。</string>
 </resources>

@@ -12,8 +12,14 @@ import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.common.LifecycleState;
 import com.facebook.react.modules.core.DeviceEventManagerModule;
 
-/** Foreground window key events only; pages explicitly opt in through the JS subscription. */
+/**
+ * Voice key events from the accessibility input filter (before BYD's assistant takes the key) and, as a
+ * fallback, from the foreground window; pages explicitly opt in through the JS subscription.
+ */
 public class VoiceKeyModule extends ReactContextBaseJavaModule implements LifecycleEventListener {
+  // The input filter and the window both deliver on the main thread, so they share one press handler.
+  private static volatile VoiceKeyModule current;
+
   private final ReactApplicationContext context;
   private final VoiceKeyHandler keys = new VoiceKeyHandler();
   private boolean invalidated;
@@ -22,6 +28,13 @@ public class VoiceKeyModule extends ReactContextBaseJavaModule implements Lifecy
     super(context);
     this.context = context;
     context.addLifecycleEventListener(this);
+    current = this;
+  }
+
+  /** Called by VoiceKeyAccessibilityService; false leaves the key to the car. */
+  public static boolean dispatchFromInputFilter(KeyEvent event) {
+    VoiceKeyModule module = current;
+    return module != null && module.dispatchKeyEvent(event);
   }
 
   @Override
@@ -58,6 +71,7 @@ public class VoiceKeyModule extends ReactContextBaseJavaModule implements Lifecy
 
   @Override
   public void invalidate() {
+    if (current == this) current = null;
     context.removeLifecycleEventListener(this);
     UiThreadUtil.runOnUiThread(() -> {
       invalidated = true;

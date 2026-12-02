@@ -108,5 +108,20 @@
           android:name="android.support.FILE_PROVIDER_PATHS"
           android:resource="@xml/file_paths" />
       </provider>
+
+      <!-- Optional: keeps the steering-wheel voice key from the car's assistant while the search page wants it. -->
+      <service
+        android:name=".VoiceKeyAccessibilityService"
+        android:exported="true"
+        android:label="@string/voice_key_service_label"
+        android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+        tools:ignore="ExportedService">
+        <intent-filter>
+          <action android:name="android.accessibilityservice.AccessibilityService" />
+        </intent-filter>
+        <meta-data
+          android:name="android.accessibilityservice"
+          android:resource="@xml/voice_key_service" />
+      </service>
     </application>
 </manifest>
