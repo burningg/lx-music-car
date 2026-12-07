@@ -1,0 +1,2 @@
+export const btoa = str => Buffer.from(str, 'binary').toString('base64')
+export const atob = b64 => Buffer.from(b64, 'base64').toString('binary')

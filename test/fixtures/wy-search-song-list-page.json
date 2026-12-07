@@ -1,0 +1,116 @@
+{
+  "code": 200,
+  "data": {
+    "totalCount": 336,
+    "resources": [
+      {
+        "resourceType": "song",
+        "resourceId": "2668397359",
+        "baseInfo": {
+          "simpleSongData": {
+            "name": "晴天 (原唱 周杰伦)",
+            "id": 2668397359,
+            "ar": [
+              {
+                "id": 0,
+                "name": "RyaVocal"
+              }
+            ],
+            "al": {
+              "id": 260499608,
+              "name": "晴天",
+              "picUrl": "http://p2.music.126.net/-NVLOT5vt9I91LRiZV1TCQ==/109951170413587092.jpg"
+            },
+            "dt": 270738,
+            "hr": {
+              "size": 47185529
+            },
+            "sq": {
+              "size": 21882106
+            },
+            "h": {
+              "size": 10831725
+            },
+            "l": {
+              "size": 4332717
+            },
+            "privilege": {
+              "maxbr": 999000,
+              "maxBrLevel": "hires"
+            }
+          }
+        }
+      },
+      {
+        "resourceType": "song",
+        "resourceId": "3465688742",
+        "baseInfo": {
+          "simpleSongData": {
+            "name": "晴天",
+            "id": 3465688742,
+            "ar": [
+              {
+                "id": 0,
+                "name": "Lucky小爱"
+              }
+            ],
+            "al": {
+              "id": 412024914,
+              "name": "晴天",
+              "picUrl": "http://p2.music.126.net/w0Ijm5iKAPWr53waGdF2Zw==/109951174346749556.jpg"
+            },
+            "dt": 278961,
+            "hr": null,
+            "sq": {
+              "size": 31630403
+            },
+            "h": {
+              "size": 11161644
+            },
+            "l": {
+              "size": 4464684
+            },
+            "privilege": {
+              "maxbr": 999000,
+              "maxBrLevel": "lossless"
+            }
+          }
+        }
+      },
+      {
+        "resourceType": "song",
+        "resourceId": "3443412579",
+        "baseInfo": {
+          "simpleSongData": {
+            "name": "晴天",
+            "id": 3443412579,
+            "ar": [
+              {
+                "id": 95010354,
+                "name": "舟子"
+              }
+            ],
+            "al": {
+              "id": 401726934,
+              "name": "晴天",
+              "picUrl": "http://p2.music.126.net/zaNwH72abhQkMgBhvuawDA==/109951174041028100.jpg"
+            },
+            "dt": 252760,
+            "hr": null,
+            "sq": null,
+            "h": {
+              "size": 10112566
+            },
+            "l": {
+              "size": 4045053
+            },
+            "privilege": {
+              "maxbr": 320000,
+              "maxBrLevel": "exhigh"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
