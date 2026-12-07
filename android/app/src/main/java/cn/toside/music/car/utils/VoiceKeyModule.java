@@ -4,6 +4,7 @@ import android.view.KeyEvent;
 
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.LifecycleEventListener;
+import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
@@ -11,6 +12,8 @@ import com.facebook.react.bridge.UiThreadUtil;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.common.LifecycleState;
 import com.facebook.react.modules.core.DeviceEventManagerModule;
+import cn.toside.music.car.VoiceKeyServiceRestore;
+import cn.toside.music.car.adb.LocalAdb;
 
 /**
  * Voice key events from the accessibility input filter (before BYD's assistant takes the key) and, as a
@@ -47,6 +50,23 @@ public class VoiceKeyModule extends ReactContextBaseJavaModule implements Lifecy
     UiThreadUtil.runOnUiThread(() -> keys.setEnabled(enabled && !invalidated && context.getLifecycleState() == LifecycleState.RESUMED));
   }
 
+  /** bound: running now; allowed: listed in the system settings; wanted: restored after a force-stop. */
+  @ReactMethod
+  public void getServiceStatus(Promise promise) {
+    WritableMap status = Arguments.createMap();
+    status.putBoolean("bound", VoiceKeyServiceRestore.isBound());
+    status.putBoolean("allowed", VoiceKeyServiceRestore.allowedInSettings(context));
+    status.putBoolean("wanted", VoiceKeyServiceRestore.isWanted(context));
+    promise.resolve(status);
+  }
+  /** Turns the service on over the car's adbd; the car may ask the driver to allow debugging. */
+  @ReactMethod
+  public void enableServiceOverAdb(Promise promise) {
+    new Thread(() -> {
+      LocalAdb.Access access = VoiceKeyServiceRestore.enableOverAdb(context, true);
+      promise.resolve(access.name());
+    }, "lx-voice-key-enable").start();
+  }
   // NativeEventEmitter bookkeeping; setEnabled owns the upstream window subscription.
   @ReactMethod public void addListener(String eventName) {}
   @ReactMethod public void removeListeners(int count) {}

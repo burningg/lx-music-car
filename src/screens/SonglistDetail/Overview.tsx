@@ -8,6 +8,7 @@ import { px } from '@/utils/pixelRatio'
 import { NAV_SHEAR_NATIVE_IDS } from '@/config/constant'
 import { useNavigationComponentDidAppear } from '@/navigation'
 import { useListInfo } from './state'
+import { useMyList } from '@/store/list/hook'
 
 export interface OverviewInfo {
   name: string
@@ -41,6 +42,8 @@ export default memo(({ componentId, info, onBack, onPlay, onShuffle, onCollect }
   const theme = useTheme()
   const t = useI18n()
   const listInfo = useListInfo()
+  const myLists = useMyList()
+  const collected = myLists.some(l => 'sourceListId' in l && l.source == listInfo.source && l.sourceListId == listInfo.id)
   const [pic, setPic] = useState(info.img)
   const [animated, setAnimated] = useState(false)
 
@@ -80,7 +83,7 @@ export default memo(({ componentId, info, onBack, onPlay, onShuffle, onCollect }
           accessibilityLabel={t('collect')}
           style={{ width: px(52), height: px(52), borderRadius: px(18), backgroundColor: theme.glass, alignItems: 'center', justifyContent: 'center' }}
         >
-          <CarIcon name="ph-heart" size={26} color={theme['text-1']} />
+          <CarIcon name={collected ? 'ph-heart-fill' : 'ph-heart'} size={26} color={collected ? theme.accent : theme['text-1']} />
         </TouchableOpacity>
       </View>
       <View style={{ marginTop: px(24), width: '100%', aspectRatio: 1, borderRadius: px(24), overflow: 'hidden', borderWidth: px(1), borderColor: theme['art-stroke'] }}>

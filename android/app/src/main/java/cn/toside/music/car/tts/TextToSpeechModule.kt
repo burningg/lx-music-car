@@ -1,6 +1,7 @@
 package cn.toside.music.car.tts
 
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -8,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
@@ -152,12 +154,37 @@ class TextToSpeechModule(private val context: ReactApplicationContext) : ReactCo
         engineWaiters.add(callback)
         if (initializing) return
         initializing = true
+        val engines = installedEngines()
+        val defaultSynth = try {
+            Settings.Secure.getString(context.contentResolver, "tts_default_synth")
+        } catch (e: Exception) {
+            "error: $e"
+        }
+        diag(false, "sdk=${Build.VERSION.SDK_INT} abis=${Build.SUPPORTED_ABIS.joinToString()} tts_default_synth=$defaultSynth engines=$engines")
+        // Try the system default first, then every installed engine by package name: some head-unit ROMs
+        // point the default at a removed vendor engine, so the plain constructor fails even with one installed.
+        initEngine(listOf<String?>(null) + engines)
+    }
+
+    /** Packages that declare a TTS_SERVICE, i.e. the engines the framework could bind to. */
+    private fun installedEngines(): List<String> = try {
+        context.packageManager
+            .queryIntentServices(Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0)
+            .mapNotNull { it.serviceInfo?.packageName }
+            .distinct()
+    } catch (e: Exception) {
+        diag(true, "query TTS engines failed: $e")
+        emptyList()
+    }
+
+    private fun initEngine(candidates: List<String?>) {
+        val pkg = candidates.first()
+        val rest = candidates.drop(1)
         var created: TextToSpeech? = null
-        created = TextToSpeech(context.applicationContext) { status ->
+        val listener = TextToSpeech.OnInitListener { status ->
             main.post {
-                initializing = false
-                diag(status != TextToSpeech.SUCCESS, "engine init status=$status engine=${created?.defaultEngine}")
                 val tts = created
+                diag(status != TextToSpeech.SUCCESS, "engine init (${pkg ?: "default"}) status=$status engine=${tts?.defaultEngine}")
                 if (status == TextToSpeech.SUCCESS && tts != null && !invalidated) {
                     tts.setAudioAttributes(speechAttributes)
                     tts.setOnUtteranceProgressListener(progressListener)
@@ -166,11 +193,21 @@ class TextToSpeechModule(private val context: ReactApplicationContext) : ReactCo
                 } else {
                     // Leave state clean so the next call can retry (e.g. the engine was still installing).
                     tts?.shutdown()
+                    if (!invalidated && rest.isNotEmpty()) {
+                        initEngine(rest)
+                        return@post
+                    }
                 }
+                initializing = false
                 val waiters = ArrayList(engineWaiters)
                 engineWaiters.clear()
                 for (waiter in waiters) waiter(if (ready) engine else null)
             }
+        }
+        created = if (pkg == null) {
+            TextToSpeech(context.applicationContext, listener)
+        } else {
+            TextToSpeech(context.applicationContext, listener, pkg)
         }
     }
 

@@ -28,6 +28,12 @@ public class MainActivity extends NavigationActivity {
   }
 
   @Override
+  protected void onResume() {
+    super.onResume();
+    // BYD force-stops closed apps, which takes the voice key service off the allowed list.
+    VoiceKeyServiceRestore.restoreIfNeeded(this);
+  }
+  @Override
   public void onWindowFocusChanged(boolean hasFocus) {
     super.onWindowFocusChanged(hasFocus);
     // 弹窗关闭、从其他应用切回时系统栏可能被重新显示，拿回焦点后重新应用

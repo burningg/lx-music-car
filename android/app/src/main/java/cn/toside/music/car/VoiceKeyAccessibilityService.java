@@ -1,6 +1,7 @@
 package cn.toside.music.car;
 
 import android.accessibilityservice.AccessibilityService;
+import android.content.Intent;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 
@@ -15,6 +16,16 @@ import cn.toside.music.car.utils.VoiceKeyModule;
  * key at any other time, passes on unchanged so the car's assistant still works.
  */
 public class VoiceKeyAccessibilityService extends AccessibilityService {
+  @Override
+  protected void onServiceConnected() {
+    super.onServiceConnected();
+    VoiceKeyServiceRestore.onConnected(this);
+  }
+  @Override
+  public boolean onUnbind(Intent intent) {
+    VoiceKeyServiceRestore.onUnbound(this);
+    return super.onUnbind(intent);
+  }
   @Override
   protected boolean onKeyEvent(KeyEvent event) {
     if (!VoiceKeyHandler.isVoiceKey(event.getKeyCode())) return false;
