@@ -29,17 +29,8 @@ export default memo(() => {
   const openGHReleasePage = () => {
     void openUrl(`${PROJECT_URL}/releases`)
   }
-  const openFAQPage = () => {
-    void openUrl('https://lyswhut.github.io/lx-music-doc/mobile/faq')
-  }
-  // const openIssuesPage = () => {
-  //   openUrl('https://github.com/lyswhut/lx-music-mobile/issues')
-  // }
   const openPactModal = () => {
     showPactModal()
-  }
-  const openPartPage = () => {
-    void openUrl('https://github.com/lyswhut/lx-music-mobile#%E9%A1%B9%E7%9B%AE%E5%8D%8F%E8%AE%AE')
   }
 
   // const goToQQGroup = () => {
@@ -77,8 +68,7 @@ export default memo(() => {
       </View>
 
       <View style={styles.part}>
-        <Text style={styles.text}><Text style={styles.boldText}>本软件没有客服</Text>，但我们整理了一些常见的使用问题。<Text style={styles.boldText} >仔细、仔细、仔细</Text>地阅读常见问题后，</Text>
-        <Text style={styles.text}>仍有问题可到 GitHub </Text>
+        <Text style={styles.text}><Text style={styles.boldText}>本软件没有客服</Text>，遇到问题可到 GitHub </Text>
         <TouchableOpacity onPress={openIssuePage}>
           <Text style={textLinkStyle}>提交 Issue</Text>
         </TouchableOpacity>

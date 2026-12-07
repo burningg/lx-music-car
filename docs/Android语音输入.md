@@ -85,7 +85,7 @@ cargo test --release --manifest-path android/offline-stt/Cargo.toml --target-dir
 
 # Android 原生集成测试（包含测试音频，不使用麦克风）
 node scripts/gradle.cjs :app:assembleStandalone :app:assembleDebugAndroidTest -PreactNativeArchitectures=arm64-v8a
-adb install -r android/app/build/outputs/apk/standalone/lx-music-car-v1.9.2-arm64-v8a-standalone.apk
+adb install -r android/app/build/outputs/apk/standalone/lx-music-car-v<版本>-arm64-v8a-standalone.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w -e class cn.toside.music.car.speech.OfflineSttEngineTest cn.toside.music.car.test/androidx.test.runner.AndroidJUnitRunner
 ```
