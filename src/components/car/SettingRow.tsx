@@ -7,7 +7,8 @@ import Toggle from './Toggle'
 
 export interface SettingRowProps {
   title: string
-  desc?: string
+  /** 标题下方的说明；传节点时可放状态标签等 */
+  desc?: ReactNode
   /** 右侧控件；传 toggle 时自动渲染开关 */
   right?: ReactNode
   toggle?: { value: boolean, onChange: (value: boolean) => void }
@@ -19,6 +20,7 @@ export interface SettingRowProps {
 export default memo(({ title, desc, right, toggle, disabled, onPress }: SettingRowProps) => {
   const theme = useTheme()
   const handlePress = toggle ? () => { toggle.onChange(!toggle.value) } : onPress
+
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -34,9 +36,15 @@ export default memo(({ title, desc, right, toggle, disabled, onPress }: SettingR
         minHeight: px(91),
       }}
     >
-      <View style={{ flex: 1, gap: px(4) }}>
+      <View style={{ flex: 1, gap: px(4), opacity: disabled ? 0.5 : 1 }}>
         <CarText size={20} weight="500">{title}</CarText>
-        {desc ? <CarText size={15} color={theme['text-2']}>{desc}</CarText> : null}
+        {
+          desc == null || desc === ''
+            ? null
+            : typeof desc == 'string'
+              ? <CarText size={15} lineHeight={1.45} color={theme['text-2']}>{desc}</CarText>
+              : desc
+        }
       </View>
       {toggle ? <Toggle value={toggle.value} disabled={disabled} onChange={toggle.onChange} /> : right}
     </TouchableOpacity>

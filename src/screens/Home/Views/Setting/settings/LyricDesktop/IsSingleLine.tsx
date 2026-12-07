@@ -1,8 +1,6 @@
 import { memo } from 'react'
-import { View } from 'react-native'
 import { useSettingValue } from '@/store/setting/hook'
 import { useI18n } from '@/lang'
-import { createStyle } from '@/utils/tools'
 
 
 import CheckBoxItem from '../../components/CheckBoxItem'
@@ -19,16 +17,6 @@ export default memo(() => {
   }
 
   return (
-    <View style={styles.content}>
-      <CheckBoxItem check={isSingleLine} onChange={update} label={t('setting_lyric_desktop_single_line')} />
-    </View>
+    <CheckBoxItem check={isSingleLine} onChange={update} label={t('setting_lyric_desktop_single_line')} />
   )
-})
-
-
-const styles = createStyle({
-  content: {
-    marginTop: 5,
-    marginBottom: 15,
-  },
 })

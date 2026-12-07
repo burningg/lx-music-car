@@ -1,20 +1,5 @@
-import { memo } from 'react'
-
-import IsAutoTheme from './IsAutoTheme'
-import IsHideBgDark from './IsHideBgDark'
-import IsDynamicBg from './IsDynamicBg'
-import IsFontShadow from './IsFontShadow'
-
 export { default as ThemeSwatches } from './Theme'
-
-// 主题色板放在卡片上方（Section header），这里只保留卡片内的开关项
-export default memo(() => {
-  return (
-    <>
-      <IsAutoTheme />
-      <IsHideBgDark />
-      <IsDynamicBg />
-      <IsFontShadow />
-    </>
-  )
-})
+export { default as IsAutoTheme } from './IsAutoTheme'
+export { default as IsHideBgDark } from './IsHideBgDark'
+export { default as IsDynamicBg } from './IsDynamicBg'
+export { default as IsFontShadow } from './IsFontShadow'

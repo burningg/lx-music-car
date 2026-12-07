@@ -1,7 +1,9 @@
 import { memo, useCallback, useState, useEffect, useRef, useMemo } from 'react'
 import { View } from 'react-native'
 
-import CheckBoxItem from '../../components/CheckBoxItem'
+import Row from '../../components/Row'
+import StatusBadge, { type StatusTone } from '../../components/StatusBadge'
+import { CarText, Toggle } from '@/components/car'
 import ConfirmAlert, { type ConfirmAlertType } from '@/components/common/ConfirmAlert'
 import Input from '@/components/common/Input'
 import { connectServer, disconnectServer } from '@/plugins/sync'
@@ -20,10 +22,11 @@ import { SYNC_CODE } from '@/plugins/sync/constants'
 
 const addressRxp = /^https?:\/\/\S+/i
 
-const HostInput = memo(({ setHost, host, disabled }: {
+const HostInput = memo(({ setHost, host, disabled, extra }: {
   setHost: (host: string) => void
   host: string
   disabled?: boolean
+  extra?: React.ReactNode
 }) => {
   const t = useI18n()
 
@@ -48,6 +51,7 @@ const HostInput = memo(({ setHost, host, disabled }: {
       editable={!disabled}
       value={hostAddress}
       label={t('setting_sync_host_label')}
+      extra={extra}
       onChanged={setHostAddress}
       inputMode="url"
       // keyboardType="url"
@@ -56,9 +60,11 @@ const HostInput = memo(({ setHost, host, disabled }: {
 })
 
 
-export default memo(({ host, setHost }: {
+export default memo(({ host, setHost, hostExtra }: {
   host: string
   setHost: (host: string) => void
+  /** 地址输入框右侧的控件（历史地址） */
+  hostExtra?: React.ReactNode
 }) => {
   const t = useI18n()
   const setIsEnableSync = useCallback((enable: boolean) => {
@@ -120,26 +126,19 @@ export default memo(({ host, setHost }: {
   }, [host, setHost])
 
 
-  const status = useMemo(() => {
-    let status
+  const status = useMemo<{ tone: StatusTone, label: string }>(() => {
     switch (syncStatus.message) {
       case SYNC_CODE.msgBlockedIp:
-        status = t('setting_sync_code_blocked_ip')
-        break
+        return { tone: 'error', label: t('setting_sync_code_blocked_ip') }
       case SYNC_CODE.authFailed:
-        status = t('setting_sync_code_fail')
-        break
+        return { tone: 'error', label: t('setting_sync_code_fail') }
       default:
-        status = syncStatus.message
-          ? syncStatus.message
-          : syncStatus.status
-            ? t('setting_sync_status_enabled')
-            : t('sync_status_disabled')
-        break
+        if (syncStatus.message) return { tone: syncStatus.status ? 'on' : 'pending', label: syncStatus.message }
+        return syncStatus.status
+          ? { tone: 'on', label: t('setting_sync_status_enabled') }
+          : { tone: 'off', label: t('sync_status_disabled') }
     }
-    return status
   }, [syncStatus.message, syncStatus.status, t])
-
   const handleCancelSetCode = useCallback(() => {
     setSyncMessage('')
     confirmAlertRef.current?.setVisible(false)
@@ -154,14 +153,18 @@ export default memo(({ host, setHost }: {
 
   return (
     <>
-      <View style={styles.infoContent}>
-        <CheckBoxItem disabled={!host} check={isEnableSync} label={t('setting_sync_enable')} onChange={handleSetEnableSync} />
-        <Text style={styles.textAddr} size={13}>{t('setting_sync_address', { address })}</Text>
-        <Text style={styles.text} size={13}>{t('setting_sync_status', { status })}</Text>
-      </View>
-      <View style={styles.inputContent} >
-        <HostInput setHost={handleUpdateHost} host={host} disabled={isEnableSync} />
-      </View>
+      <Row
+        title={t('setting_sync_enable')}
+        desc={<View style={{ flexDirection: 'row' }}><StatusBadge tone={status.tone} label={status.label} /></View>}
+        disabled={!host}
+        onPress={() => { handleSetEnableSync(!isEnableSync) }}
+        right={<Toggle value={isEnableSync} disabled={!host} onChange={handleSetEnableSync} />}
+      />
+      <HostInput setHost={handleUpdateHost} host={host} disabled={isEnableSync} extra={hostExtra} />
+      <Row
+        title={t('car_setting_sync_device_address')}
+        right={<CarText size={18} num color={theme['text-2']} selectable>{address || '—'}</CarText>}
+      />
       <ConfirmAlert
         onCancel={handleCancelSetCode}
         onConfirm={handleSetCode}
@@ -183,19 +186,6 @@ export default memo(({ host, setHost }: {
 
 
 const styles = createStyle({
-  infoContent: {
-    marginTop: 5,
-  },
-  textAddr: {
-    marginLeft: 25,
-    marginTop: 5,
-  },
-  text: {
-    marginLeft: 25,
-  },
-  inputContent: {
-    marginTop: 8,
-  },
   authCodeContent: {
     flexGrow: 1,
     flexShrink: 1,

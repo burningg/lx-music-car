@@ -1,8 +1,6 @@
 import { memo } from 'react'
-import { View } from 'react-native'
 
 import CheckBoxItem from '../../components/CheckBoxItem'
-import { createStyle } from '@/utils/tools'
 import { useI18n } from '@/lang'
 import { updateSetting } from '@/core/common'
 import { useSettingValue } from '@/store/setting/hook'
@@ -16,15 +14,6 @@ export default memo(() => {
 
 
   return (
-    <View style={styles.content}>
-      <CheckBoxItem check={isDynamicBg} label={t('setting_basic_theme_dynamic_bg')} onChange={setIsDynamicBg} />
-    </View>
+    <CheckBoxItem check={isDynamicBg} label={t('setting_basic_theme_dynamic_bg')} onChange={setIsDynamicBg} />
   )
-})
-
-const styles = createStyle({
-  content: {
-    marginTop: 5,
-    // marginBottom: 15,
-  },
 })

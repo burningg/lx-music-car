@@ -1,20 +1,18 @@
 import { memo, useState } from 'react'
-import { Keyboard, View } from 'react-native'
+import { Keyboard } from 'react-native'
 import { describeError, resetConversation, testConnection } from '@/core/assistant'
 import { updateSetting } from '@/core/common'
 import { useI18n } from '@/lang'
 import { useSettingValue } from '@/store/setting/hook'
 import { toast } from '@/utils/tools'
-import { px } from '@/utils/pixelRatio'
-import { useTheme } from '@/store/theme/hook'
 import InputItem, { type InputItemProps } from '../../components/InputItem'
 import Button from '../../components/Button'
+import Row from '../../components/Row'
 
 type OnChanged = InputItemProps['onChanged']
 
 export default memo(() => {
   const t = useI18n()
-  const theme = useTheme()
   const baseUrl = useSettingValue('assistant.baseUrl')
   const apiKey = useSettingValue('assistant.apiKey')
   const model = useSettingValue('assistant.model')
@@ -58,13 +56,15 @@ export default memo(() => {
   }
 
   return (
-    <View style={{ borderTopWidth: 1, borderTopColor: theme.hairline, paddingVertical: px(18), paddingHorizontal: px(28) }}>
+    <>
       <InputItem value={baseUrl} label={t('setting_assistant_base_url')} onChanged={handleBaseUrl} inputMode="url" autoCapitalize="none" autoCorrect={false} placeholder="https://api.deepseek.com" />
       <InputItem value={apiKey} label={t('setting_assistant_api_key')} onChanged={handleApiKey} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="sk-..." />
       <InputItem value={model} label={t('setting_assistant_model')} onChanged={handleModel} autoCapitalize="none" autoCorrect={false} placeholder="deepseek-chat" />
-      <View style={{ flexDirection: 'row', marginTop: px(8) }}>
-        <Button disabled={testing} onPress={() => { void handleTest() }}>{t(testing ? 'setting_assistant_testing' : 'setting_assistant_test')}</Button>
-      </View>
-    </View>
+      <Row
+        title={t('car_setting_assistant_test_title')}
+        desc={t('car_setting_assistant_test_desc')}
+        right={<Button variant="primary" disabled={testing} onPress={() => { void handleTest() }}>{t(testing ? 'setting_assistant_testing' : 'setting_assistant_test')}</Button>}
+      />
+    </>
   )
 })

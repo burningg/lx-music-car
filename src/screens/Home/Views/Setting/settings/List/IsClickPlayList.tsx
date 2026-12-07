@@ -1,8 +1,6 @@
 import { updateSetting } from '@/core/common'
 import { useI18n } from '@/lang'
-import { createStyle } from '@/utils/tools'
 import { memo } from 'react'
-import { View } from 'react-native'
 import { useSettingValue } from '@/store/setting/hook'
 
 
@@ -16,17 +14,6 @@ export default memo(() => {
   }
 
   return (
-    <View style={styles.content}>
-      <CheckBoxItem check={isClickPlayList} onChange={setClickPlayList} label={t('setting_list_click_action')} />
-    </View>
+    <CheckBoxItem check={isClickPlayList} onChange={setClickPlayList} label={t('car_setting_list_click_action')} desc={t('car_setting_list_click_action_desc')} />
   )
 })
-
-
-const styles = createStyle({
-  content: {
-    marginTop: 5,
-    // marginBottom: 15,
-  },
-})
-

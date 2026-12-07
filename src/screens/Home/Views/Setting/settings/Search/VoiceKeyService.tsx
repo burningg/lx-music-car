@@ -1,11 +1,12 @@
 import { memo, useCallback, useEffect, useState } from 'react'
-import { AppState, Platform, View } from 'react-native'
+import { AppState, Platform } from 'react-native'
+import Group from '../../components/Group'
 import SubTitle from '../../components/SubTitle'
 import Button from '../../components/Button'
-import Text from '@/components/common/Text'
+import ButtonGroup from '../../components/ButtonGroup'
+import StatusBadge, { type StatusTone } from '../../components/StatusBadge'
 import { useI18n } from '@/lang'
 import { toast } from '@/utils/tools'
-import { px } from '@/utils/pixelRatio'
 import { enableVoiceKeyServiceOverAdb, getVoiceKeyServiceStatus, type VoiceKeyServiceStatus } from '@/utils/nativeModules/voiceKey'
 
 export default memo(() => {
@@ -52,23 +53,25 @@ export default memo(() => {
     })
   }
 
-  const statusText = status == null
-    ? ''
+  const badge: { tone: StatusTone, label: string } | null = status == null
+    ? null
     : status.bound
-      ? t('setting_search_voice_key_status_on')
+      ? { tone: 'on', label: t('car_setting_voice_key_on') }
       : status.allowed
-        ? t('setting_search_voice_key_status_starting')
-        : t('setting_search_voice_key_status_off')
+        ? { tone: 'pending', label: t('car_setting_voice_key_starting') }
+        : { tone: 'off', label: t('car_setting_voice_key_off') }
 
   return (
-    <SubTitle title={t('setting_search_voice_key')}>
-      <View style={{ gap: px(6) }}>
-        {statusText ? <Text>{statusText}</Text> : null}
-        <Text size={13}>{t('setting_search_voice_key_tip')}</Text>
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        <Button disabled={enabling} onPress={handleEnable}>{t(enabling ? 'setting_search_voice_key_adb_enabling' : 'setting_search_voice_key_adb_btn')}</Button>
-      </View>
-    </SubTitle>
+    <Group title={t('car_setting_group_voice')}>
+      <SubTitle
+        title={t('setting_search_voice_key')}
+        desc={t('setting_search_voice_key_tip')}
+        right={badge ? <StatusBadge tone={badge.tone} label={badge.label} /> : null}
+      >
+        <ButtonGroup>
+          <Button variant="primary" disabled={enabling} onPress={handleEnable}>{t(enabling ? 'setting_search_voice_key_adb_enabling' : 'setting_search_voice_key_adb_btn')}</Button>
+        </ButtonGroup>
+      </SubTitle>
+    </Group>
   )
 })

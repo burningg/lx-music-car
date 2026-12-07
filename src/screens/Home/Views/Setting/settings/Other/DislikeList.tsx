@@ -1,13 +1,12 @@
 import { memo, useRef } from 'react'
-import { StyleSheet, View } from 'react-native'
+import Group from '../../components/Group'
+import Row from '../../components/Row'
 
 // import { gzip, ungzip } from 'pako'
 
-import SubTitle from '../../components/SubTitle'
 import Button from '../../components/Button'
 import { toast } from '@/utils/tools'
 import { useI18n } from '@/lang'
-import Text from '@/components/common/Text'
 import { state, useRuleNum } from '@/store/dislikeList'
 import DislikeEditModal, { type DislikeEditModalType } from './DislikeEditModal'
 import { overwirteDislikeInfo } from '@/core/dislikeList'
@@ -28,23 +27,13 @@ export default memo(() => {
   }
 
   return (
-    <SubTitle title={t('setting__other_dislike_list')}>
-      <View style={styles.ruleNum}>
-        <Text>{t('setting__other_dislike_list_label', { num: ruleNum })}</Text>
-      </View>
-      <View style={styles.btn}>
-        <Button onPress={handleShow}>{t('setting_other_dislike_list_show_btn')}</Button>
-      </View>
+    <Group title={t('car_setting_group_filter')}>
+      <Row
+        title={t('setting__other_dislike_list')}
+        desc={t('setting__other_dislike_list_label', { num: ruleNum })}
+        right={<Button onPress={handleShow}>{t('setting_other_dislike_list_show_btn')}</Button>}
+      />
       <DislikeEditModal ref={modalRef} onSave={handleSave} />
-    </SubTitle>
+    </Group>
   )
-})
-
-const styles = StyleSheet.create({
-  ruleNum: {
-    marginBottom: 5,
-  },
-  btn: {
-    flexDirection: 'row',
-  },
 })

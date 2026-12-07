@@ -1,16 +1,14 @@
 import { memo, useState, useEffect } from 'react'
-import { StyleSheet, View } from 'react-native'
+import Row from '../../components/Row'
 
 // import { gzip, ungzip } from 'pako'
 
-import SubTitle from '../../components/SubTitle'
 import Button from '../../components/Button'
 import { toast, resetNotificationPermissionCheck, confirmDialog, resetIgnoringBatteryOptimizationCheck } from '@/utils/tools'
 import { getAppCacheSize, clearAppCache } from '@/utils/nativeModules/cache'
 import { getCacheSize, clearCache } from '@/plugins/player/utils'
 import { sizeFormate } from '@/utils'
 import { useI18n } from '@/lang'
-import Text from '@/components/common/Text'
 import { clearMusicUrl } from '@/utils/data'
 
 export default memo(() => {
@@ -57,24 +55,10 @@ export default memo(() => {
   }, [])
 
   return (
-    <>
-      <SubTitle title={t('setting__other_resource_cache')}>
-        <View style={styles.cacheSize}>
-          <Text>{cacheSize == null ? t('setting_other_cache_getting') : t('setting_other_cache_size') + cacheSize}</Text>
-        </View>
-        <View style={styles.clearBtn}>
-          <Button disabled={cleaning} onPress={handleCleanCache}>{t('setting_other_cache_clear_btn')}</Button>
-        </View>
-      </SubTitle>
-    </>
+    <Row
+      title={t('car_setting_resource_cache')}
+      desc={cacheSize == null ? t('setting_other_cache_getting') : t('setting_other_cache_size') + cacheSize}
+      right={<Button disabled={cleaning || cacheSize == null} icon="lucide-trash-2" variant="danger" onPress={handleCleanCache}>{t('car_setting_clear')}</Button>}
+    />
   )
-})
-
-const styles = StyleSheet.create({
-  cacheSize: {
-    marginBottom: 5,
-  },
-  clearBtn: {
-    flexDirection: 'row',
-  },
 })

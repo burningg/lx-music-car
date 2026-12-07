@@ -1,9 +1,7 @@
 import { memo, useRef } from 'react'
-import { View } from 'react-native'
 
 import CheckBoxItem from '../../components/CheckBoxItem'
 
-import { createStyle } from '@/utils/tools'
 
 import { useI18n } from '@/lang'
 import { useSettingValue } from '@/store/setting/hook'
@@ -20,15 +18,9 @@ export default memo(() => {
   }
 
   return (
-    <View style={styles.content}>
+    <>
       <CheckBoxItem check={isEnable} onChange={(enable) => { void handleChangeEnableDesktopLyric(enable) }} label={t('setting_lyric_desktop_enable')} />
       <DesktopLyricEnable ref={desktopLyricEnableRef} />
-    </View>
+    </>
   )
-})
-
-const styles = createStyle({
-  content: {
-    marginTop: 5,
-  },
 })

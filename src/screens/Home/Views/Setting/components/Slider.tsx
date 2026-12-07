@@ -1,21 +1,18 @@
-
 import { memo } from 'react'
-
 import Slider, { type SliderProps } from '@react-native-community/slider'
 import { useTheme } from '@/store/theme/hook'
-import { createStyle } from '@/utils/tools'
+import { px } from '@/utils/pixelRatio'
 
 export type {
   SliderProps,
 }
 
-export default memo(({ value, minimumValue, maximumValue, onSlidingStart, onSlidingComplete, onValueChange, step }: SliderProps) => {
+export default memo(({ value, minimumValue, maximumValue, onSlidingStart, onSlidingComplete, onValueChange, step, disabled }: SliderProps) => {
   const theme = useTheme()
-
   return (
     <Slider
       value={value}
-      style={styles.slider}
+      style={{ flex: 1, height: px(64) }}
       minimumValue={minimumValue}
       maximumValue={maximumValue}
       minimumTrackTintColor={theme.accent}
@@ -25,17 +22,7 @@ export default memo(({ value, minimumValue, maximumValue, onSlidingStart, onSlid
       onSlidingComplete={onSlidingComplete}
       onValueChange={onValueChange}
       step={step}
+      disabled={disabled}
     />
   )
-})
-
-
-const styles = createStyle({
-  slider: {
-    flexShrink: 0,
-    flexGrow: 1,
-    // width: '100%',
-    maxWidth: 520,
-    height: 48,
-  },
 })

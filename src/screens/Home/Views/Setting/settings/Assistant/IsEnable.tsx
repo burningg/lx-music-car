@@ -17,8 +17,7 @@ export default memo(() => {
       check={enable}
       onChange={handleChange}
       label={t('setting_assistant_enable')}
-      helpTitle={t('setting_assistant_enable')}
-      helpDesc={t('setting_assistant_enable_tip')}
+      desc={t('setting_assistant_enable_tip')}
     />
   )
 })

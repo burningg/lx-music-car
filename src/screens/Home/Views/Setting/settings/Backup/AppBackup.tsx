@@ -1,8 +1,5 @@
 import { memo, useRef, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
 import ChoosePath, { type ChoosePathType } from '@/components/common/ChoosePath'
-import { CarText } from '@/components/car'
-import { useTheme } from '@/store/theme/hook'
 import { useI18n } from '@/lang'
 import { useUnmounted } from '@/utils/hooks'
 import { log } from '@/utils/log'
@@ -10,11 +7,14 @@ import { toast } from '@/utils/tools'
 import { BackupFormatError } from '@/core/backup/format'
 import SubTitle from '../../components/SubTitle'
 import Button from '../../components/Button'
+import ButtonGroup from '../../components/ButtonGroup'
+import Group from '../../components/Group'
+import Note from '../../components/Note'
+import StatusBadge from '../../components/StatusBadge'
 import { BackupLocationError, handleExportAppBackup, handleImportAppBackup } from './appActions'
 
 export default memo(() => {
   const t = useI18n()
-  const theme = useTheme()
   const choosePathRef = useRef<ChoosePathType>(null)
   const actionRef = useRef<'import' | 'export'>('export')
   const inProgress = useRef(false)
@@ -55,21 +55,19 @@ export default memo(() => {
   }
 
   return (
-    <>
-      <SubTitle title={t('setting_backup_app')}>
-        <CarText size={16} lineHeight={1.5} color={theme['text-2']}>{t('setting_backup_app_scope')}</CarText>
-        <View style={styles.buttons}>
-          <Button disabled={busy} onPress={() => { choosePath('export') }}>{t('setting_backup_app_export')}</Button>
-          <Button disabled={busy} onPress={() => { choosePath('import') }}>{t('setting_backup_app_import')}</Button>
-        </View>
-        <CarText size={15} lineHeight={1.5} color={theme['text-2']}>{t('setting_backup_app_storage_tip')}</CarText>
-        {busy ? <CarText size={16} color={theme['text-2']}>{t('setting_backup_app_busy')}</CarText> : null}
+    <Group title={t('car_setting_group_app_backup')}>
+      <SubTitle
+        title={t('car_setting_backup_app_title')}
+        desc={t('setting_backup_app_scope')}
+        right={busy ? <StatusBadge tone="pending" label={t('setting_backup_app_busy')} /> : null}
+      >
+        <ButtonGroup>
+          <Button variant="primary" icon="lucide-download" disabled={busy} onPress={() => { choosePath('export') }}>{t('setting_backup_app_export')}</Button>
+          <Button icon="lucide-folder-input" disabled={busy} onPress={() => { choosePath('import') }}>{t('setting_backup_app_import')}</Button>
+        </ButtonGroup>
+        <Note>{t('setting_backup_app_storage_tip')}</Note>
       </SubTitle>
       <ChoosePath ref={choosePathRef} onConfirm={onConfirmPath} />
-    </>
+    </Group>
   )
-})
-
-const styles = StyleSheet.create({
-  buttons: { flexDirection: 'row', flexWrap: 'wrap' },
 })

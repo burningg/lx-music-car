@@ -1,7 +1,7 @@
 import { memo } from 'react'
-
-import Theme, { ThemeSwatches } from '../Theme'
+import { ThemeSwatches, IsAutoTheme, IsHideBgDark, IsDynamicBg, IsFontShadow } from '../Theme'
 import Section from '../../components/Section'
+import Group from '../../components/Group'
 import Source from './Source'
 import SourceName from './SourceName'
 import Language from './Language'
@@ -22,27 +22,37 @@ import { useI18n } from '@/lang/i18n'
 
 export default memo(() => {
   const t = useI18n()
-
-
   return (
-    <Section title={t('setting_basic')} header={<ThemeSwatches />}>
-      <Theme />
-      <FontSize />
-      <IsStartupAutoPlay />
-      <IsStartupPushPlayDetailScreen />
-      <IsShowBackBtn />
-      <IsShowExitBtn />
-      <IsAutoHidePlayBar />
-      <IsHomePageScroll />
-      <IsAllowProgressBarSeek />
-      <IsUseSystemFileSelector />
-      <IsFullscreen />
-      <IsAlwaysKeepStatusbarHeight />
-      <DrawerLayoutPosition />
-      <Language />
-      <ShareType />
+    <Section title={t('setting_basic')} desc={t('car_setting_basic_desc')}>
+      <ThemeSwatches />
+      <Group title={t('car_setting_group_appearance')}>
+        <IsAutoTheme />
+        <IsHideBgDark />
+        <IsDynamicBg />
+        <IsFontShadow />
+        <FontSize />
+      </Group>
+      <Group title={t('car_setting_group_interface')}>
+        <IsFullscreen />
+        <IsAlwaysKeepStatusbarHeight />
+        <IsShowBackBtn />
+        <IsShowExitBtn />
+        <IsAutoHidePlayBar />
+        <IsAllowProgressBarSeek />
+        <IsHomePageScroll />
+        <DrawerLayoutPosition />
+      </Group>
+      <Group title={t('car_setting_group_startup')}>
+        <IsStartupAutoPlay />
+        <IsStartupPushPlayDetailScreen />
+      </Group>
+      <Group title={t('car_setting_group_general')}>
+        <Language />
+        <ShareType />
+        <SourceName />
+        <IsUseSystemFileSelector />
+      </Group>
       <Source />
-      <SourceName />
     </Section>
   )
 })

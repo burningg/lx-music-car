@@ -1,46 +1,23 @@
 import { memo, useMemo } from 'react'
-
-import { StyleSheet, View } from 'react-native'
-
-import SubTitle from '../../components/SubTitle'
-import CheckBox from '../../components/ChoiceChip'
+import ChoiceRow from '../../components/ChoiceRow'
 import type { I18n } from '@/lang'
 import { useI18n, langList } from '@/lang'
 import { setLanguage } from '@/core/common'
 import { useSettingValue } from '@/store/setting/hook'
 
-const useActive = (id: I18n['locale']) => {
-  const activeLangId = useSettingValue('common.langId')
-  const isActive = useMemo(() => activeLangId == id, [activeLangId, id])
-  return isActive
-}
-
-const Item = ({ id, name }: {
-  id: I18n['locale']
-  name: string
-}) => {
-  const isActive = useActive(id)
-  // const [toggleCheckBox, setToggleCheckBox] = useState(false)
-  return <CheckBox marginRight={8} check={isActive} label={name} onChange={() => { setLanguage(id) }} need />
-}
+type Locale = I18n['locale']
 
 export default memo(() => {
   const t = useI18n()
+  const activeLangId = useSettingValue('common.langId')
+  const items = useMemo(() => langList.map(({ locale, name }) => ({ id: locale, label: name })), [])
 
   return (
-    <SubTitle title={t('setting_basic_lang')}>
-      <View style={styles.list}>
-        {
-          langList.map(({ locale, name }) => <Item name={name} id={locale} key={locale} />)
-        }
-      </View>
-    </SubTitle>
+    <ChoiceRow<Locale>
+      title={t('setting_basic_lang')}
+      items={items}
+      activeId={activeLangId ?? global.i18n.locale}
+      onChange={(id) => { setLanguage(id) }}
+    />
   )
-})
-
-const styles = StyleSheet.create({
-  list: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
 })

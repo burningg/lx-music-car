@@ -3,9 +3,10 @@ import { View } from 'react-native'
 import { getLogs, clearLogs } from '@/utils/log'
 // import { gzip, ungzip } from 'pako'
 
-import SubTitle from '../../components/SubTitle'
+import Group from '../../components/Group'
+import Row from '../../components/Row'
 import Button from '../../components/Button'
-import { createStyle, toast } from '@/utils/tools'
+import { toast } from '@/utils/tools'
 import ConfirmAlert, { type ConfirmAlertType } from '@/components/common/ConfirmAlert'
 import CheckBoxItem from '../../components/CheckBoxItem'
 import { useI18n } from '@/lang'
@@ -61,15 +62,15 @@ export default memo(() => {
 
   return (
     <>
-      <SubTitle title={t('setting_other_log')}>
-        <View style={styles.checkBox}>
-          <CheckBoxItem check={isEnableSyncErrorLog} label={t('setting_other_log_sync_log')} onChange={handleSetEnableSyncErrorLog} />
-          <CheckBoxItem check={isEnableUserApiLog} label={t('setting_other_log_user_api_log')} onChange={handleSetEnableUserApiLog} />
-        </View>
-        <View style={styles.btn}>
-          <Button onPress={openLogModal}>{t('setting_other_log_btn_show')}</Button>
-        </View>
-      </SubTitle>
+      <Group title={t('car_setting_group_log')}>
+        <CheckBoxItem check={isEnableSyncErrorLog} label={t('setting_other_log_sync_log')} onChange={handleSetEnableSyncErrorLog} />
+        <CheckBoxItem check={isEnableUserApiLog} label={t('setting_other_log_user_api_log')} onChange={handleSetEnableUserApiLog} />
+        <Row
+          title={t('car_setting_log_view')}
+          desc={t('car_setting_log_view_desc')}
+          right={<Button onPress={openLogModal}>{t('setting_other_log_btn_show')}</Button>}
+        />
+      </Group>
       <ConfirmAlert
         ref={alertRef}
         cancelText={t('setting_other_log_btn_hide')}
@@ -88,15 +89,4 @@ export default memo(() => {
       </ConfirmAlert>
     </>
   )
-})
-
-const styles = createStyle({
-  checkBox: {
-    // paddingTop: 10,
-    paddingBottom: 15,
-    marginLeft: -25,
-  },
-  btn: {
-    flexDirection: 'row',
-  },
 })
