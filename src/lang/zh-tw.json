@@ -636,6 +636,8 @@
   "user_api_btn_import_local": "從本機匯入",
   "user_api_btn_import_online": "從線上匯入",
   "user_api_btn_import_online_input_confirm": "匯入",
+  "user_api_btn_import_online_input_desc": "貼上自訂來源腳本的 http(s) 連結",
+  "user_api_btn_import_online_input_invalid": "連結需要以 http:// 或 https:// 開頭",
   "user_api_btn_import_online_input_loading": "匯入中...",
   "user_api_btn_import_online_input_tip": "請輸入 HTTP 連結",
   "user_api_empty": "這裡竟然是空的 😲",

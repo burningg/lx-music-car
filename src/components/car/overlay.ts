@@ -29,27 +29,32 @@ interface ConfirmItem {
 
 type Listener = () => void
 
-const listeners = new Set<Listener>()
-let hostCount = 0
+// 每个 OverlayHost 一个监听；RN Modal 是独立窗口，会盖住根视图里的浮层，
+// 所以 Modal 内也挂一个 OverlayHost，只让最后挂载（最上层）的那个渲染
+const hosts: Listener[] = []
 
 let toast: ToastItem | null = null
 let confirm: ConfirmItem | null = null
 
 const emit = () => {
-  listeners.forEach(fn => { fn() })
+  hosts.forEach(fn => { fn() })
 }
 
 /** 当前页面是否挂载了 OverlayHost（未挂载时回退到系统 Alert / ToastAndroid） */
-export const hasOverlayHost = () => hostCount > 0
+export const hasOverlayHost = () => hosts.length > 0
 
 export const subscribeOverlay = (fn: Listener) => {
-  listeners.add(fn)
-  hostCount++
+  hosts.push(fn)
+  emit()
   return () => {
-    listeners.delete(fn)
-    hostCount--
+    const index = hosts.indexOf(fn)
+    if (index > -1) hosts.splice(index, 1)
+    emit()
   }
 }
+
+/** 该 OverlayHost 是否位于最上层 */
+export const isTopOverlayHost = (fn: Listener) => hosts[hosts.length - 1] === fn
 
 export const getOverlayState = () => ({ toast, confirm })
 

@@ -16,6 +16,7 @@ export { default as Sheet, type SheetType, type SheetHeader, type SheetQuickActi
 export { default as OverlayHost } from './OverlayHost'
 export { default as Toast } from './Toast'
 export { default as ConfirmDialog } from './ConfirmDialog'
+export { default as InputDialog, type InputDialogProps } from './InputDialog'
 export { showToast, showConfirm, hasOverlayHost } from './overlay'
 export { default as AmbientBackground } from './AmbientBackground'
 export { default as ListFade } from './ListFade'

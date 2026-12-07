@@ -2,13 +2,15 @@ import { memo, useEffect, useReducer } from 'react'
 import { View } from 'react-native'
 import Toast from './Toast'
 import ConfirmDialog from './ConfirmDialog'
-import { dismissToast, getOverlayState, resolveConfirm, subscribeOverlay } from './overlay'
+import { dismissToast, getOverlayState, isTopOverlayHost, resolveConfirm, subscribeOverlay } from './overlay'
 
-/** 车机页面的全局浮层：Toast 与确认框，挂在 CarShell 里 */
+/** 车机页面的全局浮层：Toast 与确认框，挂在 CarShell 以及各个 Modal 里，只有最上层的那个渲染 */
 export default memo(() => {
   const [, force] = useReducer((count: number) => count + 1, 0)
 
   useEffect(() => subscribeOverlay(force), [])
+
+  if (!isTopOverlayHost(force)) return null
 
   const { toast, confirm } = getOverlayState()
 

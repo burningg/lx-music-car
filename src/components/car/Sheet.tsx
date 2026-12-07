@@ -6,6 +6,7 @@ import { px } from '@/utils/pixelRatio'
 import CarIcon from './CarIcon'
 import CarText from './CarText'
 import IconButton from './IconButton'
+import OverlayHost from './OverlayHost'
 
 export interface SheetHeader {
   title: string
@@ -158,6 +159,7 @@ export default forwardRef<SheetType, SheetProps>(({ header, quick, actions, onPr
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: px(28), borderWidth: px(1), borderColor: theme['art-stroke'] }} />
         </View>
       </View>
+      <OverlayHost />
     </Modal>
   )
 })

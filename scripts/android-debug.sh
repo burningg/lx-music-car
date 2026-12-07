@@ -78,6 +78,8 @@ cmd_emulator() {
     [[ -n "$(emu_serial)" ]] || die "emulator went away during boot; see $EMU_LOG"
     sleep 2; n=$((n + 1)); [[ $n -lt 120 ]] || die "boot timeout; see $EMU_LOG"
   done
+  # Snapshot restore can leave the screen asleep (black window); wake it and keep it on while USB/emulator is attached.
+  adb_e shell 'input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; svc power stayon true' >/dev/null 2>&1 || true
   log "emulator ready: $(emu_serial)"
 }
 

@@ -1,142 +1,100 @@
 import { useRef, useImperativeHandle, forwardRef, useState } from 'react'
-import ConfirmAlert, { type ConfirmAlertType } from '@/components/common/ConfirmAlert'
-import Text from '@/components/common/Text'
-import { View } from 'react-native'
-import Input, { type InputType } from '@/components/common/Input'
-import { createStyle, toast } from '@/utils/tools'
-import { useTheme } from '@/store/theme/hook'
+import InputDialog from '@/components/car/InputDialog'
+import { toast } from '@/utils/tools'
 import { useI18n } from '@/lang'
 import { httpFetch } from '@/utils/request'
-import { handleImportScript } from './action'
-
-interface UrlInputType {
-  setText: (text: string) => void
-  getText: () => string
-  focus: () => void
-}
-const UrlInput = forwardRef<UrlInputType, {}>((props, ref) => {
-  const theme = useTheme()
-  const [text, setText] = useState('')
-  const [placeholder, setPlaceholder] = useState('')
-  const inputRef = useRef<InputType>(null)
-
-  useImperativeHandle(ref, () => ({
-    getText() {
-      return text.trim()
-    },
-    setText(text) {
-      setText(text)
-      setPlaceholder(global.i18n.t('user_api_btn_import_online_input_tip'))
-    },
-    focus() {
-      inputRef.current?.focus()
-    },
-  }))
-
-  return (
-    <Input
-      ref={inputRef}
-      placeholder={placeholder}
-      value={text}
-      onChangeText={setText}
-      style={{ ...styles.input, backgroundColor: theme['c-primary-input-background'] }}
-    />
-  )
-})
-
+import { importUserApi } from '@/core/userApi'
+import { log } from '@/utils/log'
 
 export interface ScriptImportOnlineType {
   show: () => void
 }
 
+const MAX_SCRIPT_SIZE = 9_000_000
 
 export default forwardRef<ScriptImportOnlineType, {}>((props, ref) => {
   const t = useI18n()
-  const alertRef = useRef<ConfirmAlertType>(null)
-  const urlInputRef = useRef<UrlInputType>(null)
   const [visible, setVisible] = useState(false)
-  const [btn, setBtn] = useState({ disabled: false, text: t('user_api_btn_import_online_input_confirm') })
+  const [url, setUrl] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  // 每次导入一个 id，取消或重新打开后丢弃旧请求的结果
+  const requestIdRef = useRef(0)
+  const cancelHttpRef = useRef<(() => void) | null>(null)
 
-  const handleShow = () => {
-    alertRef.current?.setVisible(true)
-    setBtn({ disabled: false, text: t('user_api_btn_import_online_input_confirm') })
-    requestAnimationFrame(() => {
-      urlInputRef.current?.setText('')
-      setTimeout(() => {
-        urlInputRef.current?.focus()
-      }, 300)
-    })
-  }
   useImperativeHandle(ref, () => ({
     show() {
-      if (visible) handleShow()
-      else {
-        setVisible(true)
-        requestAnimationFrame(() => {
-          handleShow()
-        })
-      }
+      requestIdRef.current++
+      setUrl('')
+      setError('')
+      setLoading(false)
+      setVisible(true)
     },
   }))
 
-  const handleImport = async() => {
-    let url = urlInputRef.current?.getText() ?? ''
-    if (!/^https?:\/\//.test(url)) {
-      url = ''
-      urlInputRef.current?.setText('')
-    }
-    if (!url.length) return
-    setBtn({ disabled: true, text: t('user_api_btn_import_online_input_loading') })
-    let script: string
-    try {
-      script = await httpFetch(url).promise.then(resp => resp.body) as string
-    } catch (err: any) {
-      toast(t('user_api_import_failed_tip', { message: err.message }), 'long')
-      return
-    } finally {
-      setBtn({ disabled: false, text: t('user_api_btn_import_online_input_confirm') })
-    }
-    if (script.length > 9_000_000) {
-      toast(t('user_api_import_failed_tip', { message: 'Too large script' }), 'long')
-      return
-    }
-    void handleImportScript(script)
+  const handleChangeText = (text: string) => {
+    setUrl(text)
+    if (error) setError('')
+  }
 
-    alertRef.current?.setVisible(false)
+  const handleCancel = () => {
+    requestIdRef.current++
+    cancelHttpRef.current?.()
+    cancelHttpRef.current = null
+    setLoading(false)
+    setVisible(false)
+  }
+
+  const handleImport = async() => {
+    const target = url.trim()
+    if (!/^https?:\/\//i.test(target)) {
+      setError(t('user_api_btn_import_online_input_invalid'))
+      return
+    }
+    const requestId = ++requestIdRef.current
+    const isStale = () => requestId != requestIdRef.current
+    setError('')
+    setLoading(true)
+    try {
+      const request = httpFetch(target)
+      cancelHttpRef.current = () => { request.cancelHttp() }
+      const script = await request.promise.then(resp => resp.body) as unknown
+      if (isStale()) return
+      if (typeof script != 'string' || !script.length) throw new Error('Empty script')
+      if (script.length > MAX_SCRIPT_SIZE) throw new Error('Too large script')
+      await importUserApi(script)
+      if (isStale()) return
+      setVisible(false)
+      toast(t('user_api_import_success_tip'))
+    } catch (err: any) {
+      if (isStale()) return
+      log.error(err?.stack ?? err)
+      // 错误直接显示在弹窗里，不会被 Modal 盖住，也方便改链接重试
+      setError(t('user_api_import_failed_tip', { message: err?.message ?? String(err) }))
+    } finally {
+      if (!isStale()) {
+        cancelHttpRef.current = null
+        setLoading(false)
+      }
+    }
   }
 
   return (
-    visible
-      ? <ConfirmAlert
-          ref={alertRef}
-          onConfirm={handleImport}
-          disabledConfirm={btn.disabled}
-          confirmText={btn.text}
-        >
-          <View style={styles.reurlContent}>
-            <Text style={{ marginBottom: 5 }}>{ t('user_api_btn_import_online')}</Text>
-            <UrlInput ref={urlInputRef} />
-          </View>
-        </ConfirmAlert>
-      : null
+    <InputDialog
+      visible={visible}
+      title={t('user_api_btn_import_online')}
+      description={t('user_api_btn_import_online_input_desc')}
+      icon="lucide-download"
+      value={url}
+      onChangeText={handleChangeText}
+      placeholder="https://"
+      keyboardType="url"
+      error={error}
+      loading={loading}
+      cancelText={t('cancel')}
+      confirmText={loading ? t('user_api_btn_import_online_input_loading') : t('user_api_btn_import_online_input_confirm')}
+      onCancel={handleCancel}
+      onConfirm={() => { void handleImport() }}
+    />
   )
 })
-
-
-const styles = createStyle({
-  reurlContent: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexDirection: 'column',
-  },
-  input: {
-    flexGrow: 1,
-    flexShrink: 1,
-    minWidth: 290,
-    borderRadius: 4,
-    // paddingTop: 2,
-    // paddingBottom: 2,
-  },
-})
-
-

@@ -636,6 +636,8 @@
   "user_api_btn_import_local": "From Local",
   "user_api_btn_import_online": "From Network",
   "user_api_btn_import_online_input_confirm": "Import",
+  "user_api_btn_import_online_input_desc": "Paste the http(s) link of the Music API script",
+  "user_api_btn_import_online_input_invalid": "The link must start with http:// or https://",
   "user_api_btn_import_online_input_loading": "Importing...",
   "user_api_btn_import_online_input_tip": "Please enter an HTTP link",
   "user_api_empty": "It's actually empty here 😲",

@@ -2,6 +2,7 @@
 import { useImperativeHandle, forwardRef, useState, useMemo } from 'react'
 import { Modal, TouchableWithoutFeedback, View, type ModalProps as _ModalProps } from 'react-native'
 import { useStatusbarHeight } from '@/store/common/hook'
+import OverlayHost from '@/components/car/OverlayHost'
 // import { useWindowSize } from '@/utils/hooks'
 
 // const styles = createStyle({
@@ -96,6 +97,8 @@ export default forwardRef<ModalType, ModalProps>(({
           {memoChildren}
         </View>
       </TouchableWithoutFeedback>
+      {/* Modal 是独立窗口，Toast / 确认框需要在这里渲染才不会被盖住 */}
+      <OverlayHost />
       {/* </View> */}
     </Modal>
   )
