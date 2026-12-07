@@ -9,7 +9,6 @@ import commonState, { type InitState as CommonState } from '@/store/common/state
 import { px } from '@/utils/pixelRatio'
 import useWindowSize from '@/utils/hooks/useWindowSize'
 
-import TopBar from './TopBar'
 import Cover from './Cover'
 import Meta from './Meta'
 import ProgressRow from './ProgressRow'
@@ -23,7 +22,6 @@ import Queue from './Queue'
 export default memo(({ componentId }: { componentId: string }) => {
   useWindowSize()
   const [lyricsVisible, setLyricsVisible] = useState(true)
-  const [fullscreen, setFullscreen] = useState(false)
   const [queueVisible, setQueueVisible] = useState(false)
   useEffect(() => {
     setComponentId(COMPONENT_IDS.playDetail, componentId)
@@ -56,7 +54,6 @@ export default memo(({ componentId }: { componentId: string }) => {
 
   const toggleLyrics = () => {
     setLyricsVisible(!lyricsVisible)
-    setFullscreen(false)
   }
 
   return (
@@ -64,26 +61,22 @@ export default memo(({ componentId }: { componentId: string }) => {
       <CarShell componentId={componentId} activeId="now" background={<AmbientBackground />}>
         <View style={{ flex: 1, paddingTop: px(48), paddingHorizontal: px(72), paddingBottom: px(44), gap: px(32) }}>
           <View style={{ flex: 1, minHeight: 0, flexDirection: 'row', alignItems: 'center', justifyContent: lyricsVisible ? 'flex-start' : 'center', gap: px(104) }}>
-            {!fullscreen ? (
-              <View style={{ width: px(464), flexShrink: 0, alignSelf: 'stretch', justifyContent: 'flex-end', paddingBottom: px(4), gap: px(24) }}>
-                <Cover componentId={componentId} />
-                <Meta componentId={componentId} />
-              </View>
-            ) : null}
+            <View style={{ width: px(464), flexShrink: 0, alignSelf: 'stretch', justifyContent: 'flex-end', paddingBottom: px(4), gap: px(24) }}>
+              <Cover componentId={componentId} />
+              <Meta componentId={componentId} />
+            </View>
             {lyricsVisible ? (
               <View style={{
                 flex: 1,
                 minWidth: 0,
                 // 64px 标题 + 40px 间距 + 485.2px 六行正文 + 56px 底部留白。
-                height: fullscreen ? '100%' : px(645.2),
+                height: px(645.2),
                 maxHeight: '100%',
-                gap: px(fullscreen ? 32 : 40),
-                paddingBottom: fullscreen ? 0 : px(56),
+                gap: px(40),
+                paddingBottom: px(56),
               }}>
-                {fullscreen
-                  ? <TopBar onBack={() => { setFullscreen(false) }} />
-                  : <LyricHeader onFullscreen={() => { setFullscreen(true) }} />}
-                <View style={{ flex: 1, minHeight: 0, paddingRight: fullscreen ? 0 : px(64) }}>
+                <LyricHeader />
+                <View style={{ flex: 1, minHeight: 0, paddingRight: px(64) }}>
                   <Lyric />
                 </View>
               </View>
