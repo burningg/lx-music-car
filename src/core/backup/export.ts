@@ -7,11 +7,11 @@ import { state as userApiState } from '@/store/userApi'
 import { getDislikeListRules, getUserApiScript, getUserTheme } from '@/utils/data'
 import { APP_BACKUP_TYPE, APP_BACKUP_VERSION, parseAppBackup } from './format'
 
-export const createAppBackup = async() => {
+export const createAppBackup = async({ includeAssistantApiKey = false }: { includeAssistantApiKey?: boolean } = {}) => {
   // Settings may still be waiting for a throttled disk write. Snapshot live values.
   const setting = { ...settingState.setting }
-  // API Key 是个人凭据，不写入备份文件（备份可能被分享或上传）
-  setting['assistant.apiKey'] = ''
+  // API Key 是个人凭据，只有用户在导出时明确同意才写入备份文件
+  if (!includeAssistantApiKey) setting['assistant.apiKey'] = ''
   const fontSize = commonState.fontSize
   const userList = listState.userList.map(info => ({ ...info }))
   const apis = userApiState.list.map(info => ({ ...info }))

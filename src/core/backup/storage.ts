@@ -48,8 +48,8 @@ const buildRestoreRecords = (backup: AppBackup, previous: Records): Records => {
       ...data.setting,
       'sync.enable': false,
       'common.isAgreePact': oldSetting?.['common.isAgreePact'] === true,
-      // 备份不含 API Key，恢复时保留本机已有的，避免恢复后助手失效
-      'assistant.apiKey': oldSetting?.['assistant.apiKey'] ?? '',
+      // 备份含 API Key 时使用备份中的；不含时（旧备份或导出时未勾选）保留本机已有的，避免恢复后助手失效
+      'assistant.apiKey': data.setting['assistant.apiKey'] || (oldSetting?.['assistant.apiKey'] ?? ''),
     }],
     [keys.fontSize, data.fontSize],
     [keys.theme, data.themes],

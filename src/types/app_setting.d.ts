@@ -372,7 +372,7 @@ declare global {
       'assistant.baseUrl': string
 
       /**
-       * AI 服务 API Key（仅存本地，备份导出时剔除）
+       * AI 服务 API Key（存本地；仅在导出应用备份时用户选择包含才写入备份）
        */
       'assistant.apiKey': string
 
