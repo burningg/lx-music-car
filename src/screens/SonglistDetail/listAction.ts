@@ -32,10 +32,24 @@ export const handlePlay = async(id: string, source: Source, list?: LX.Music.Musi
   }
 }
 
-export const handleCollect = async(id: string, source: Source, name: string) => {
-  const listId = getListId(id, source)
+/** 已收藏到“我的列表”的同一在线歌单 */
+export const getCollectedList = (id: string, source: Source) => listState.userList.find(l => l.source == source && l.sourceListId == id)
 
-  const targetList = listState.userList.find(l => l.source == source && l.sourceListId == id)
+/** 把在线歌单保存为“我的列表”里的歌单，不做重复检查和提示。list 不传时拉取完整歌单 */
+export const collectSonglist = async(id: string, source: Source, name: string, list?: LX.Music.MusicInfoOnline[]) => {
+  list ??= await getListDetailAll(source, id)
+  await createList({
+    name,
+    id: `${source}_${toMD5(getListId(id, source))}`,
+    list,
+    source,
+    sourceListId: id,
+  })
+  return list
+}
+
+export const handleCollect = async(id: string, source: Source, name: string) => {
+  const targetList = getCollectedList(id, source)
   if (targetList) {
     const confirm = await confirmDialog({
       message: global.i18n.t('duplicate_list_tip', { name: targetList.name }),
@@ -47,13 +61,6 @@ export const handleCollect = async(id: string, source: Source, name: string) => 
     return
   }
 
-  const list = await getListDetailAll(source, id)
-  await createList({
-    name,
-    id: `${source}_${toMD5(listId)}`,
-    list,
-    source,
-    sourceListId: id,
-  })
+  await collectSonglist(id, source, name)
   toast(global.i18n.t('collect_success'))
 }

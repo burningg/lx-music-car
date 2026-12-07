@@ -54,6 +54,7 @@ export const matchQuickIntent = (rawText: string): QuickIntent | null => {
     if (rxp.test(text)) return { tool: 'switch_menu', args: { menu } }
   }
   if (/^(收藏|收藏这首|收藏这首歌|收藏当前歌曲|加入收藏|加到收藏)$/.test(text)) return { tool: 'collect_current', args: {} }
+  if (/^收藏(这个|该|当前)?歌单$/.test(text)) return { tool: 'collect_songlist', args: {} }
 
   // “播放第二首 / 第3个”只在刚搜索过歌曲时才有指代对象
   const ordinal = /^(播放|放|选|选择)?第([0-9一二两三四五六七八九十]{1,3})(首|个|条)?(歌)?$/.exec(text)

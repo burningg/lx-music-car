@@ -6,15 +6,18 @@ import { search as searchSonglist } from '@/core/search/songlist'
 import { setSearchText, setSearchType } from '@/core/search/search'
 import { getListDetail, getListDetailAll } from '@/core/songlist'
 import { handlePlay } from '@/components/OnlineList/listAction'
+import { collectSonglist, getCollectedList } from '@/screens/SonglistDetail/listAction'
 import { navigations } from '@/navigation'
 import commonState from '@/store/common/state'
 import listState from '@/store/list/state'
+import playerState from '@/store/player/state'
+import songlistState from '@/store/songlist/state'
 import searchMusicState, { type Source as MusicSource } from '@/store/search/music/state'
-import searchSonglistState, { type Source as SonglistSource } from '@/store/search/songlist/state'
+import searchSonglistState, { type ListInfoItem as SonglistInfo, type Source as SonglistSource } from '@/store/search/songlist/state'
 import { getSearchSetting, saveSearchSetting } from '@/utils/data'
 import { getMusicResult, getSonglistResult, markPlaybackChanged, setMusicResults, setSonglistResults } from '../session'
 import { backToHome, switchNav } from './navigation'
-import { fail, ok, toIndex, type AssistantTool } from './types'
+import { fail, ok, toIndex, type AssistantTool, type ToolResult } from './types'
 
 const SOURCE_HINT = '音源代码：kw=酷我, kg=酷狗, tx=QQ音乐, wy=网易云, mg=咪咕, all=全部。不确定时不要传'
 
@@ -36,6 +39,30 @@ const syncSearchPage = async(keyword: string, type: 'music' | 'songlist', source
 }
 
 const formatMusic = (list: LX.Music.MusicInfoOnline[]) => list.map((m, i) => ({ index: i + 1, name: m.name, singer: m.singer }))
+
+/** 播放在线歌单：先用第一页开始播放，后台补全；shuffle 时等完整列表再从随机位置开始 */
+const playOnlineSonglist = async(info: SonglistInfo, shuffle: boolean): Promise<ToolResult> => {
+  const listId = `${info.source}__${info.id}`
+  const first = await getListDetail(info.id, info.source, 1)
+  if (!first.list.length) return fail('歌单是空的')
+  let list = first.list
+  let startIndex = 0
+  if (shuffle) {
+    // 随机起点需要完整列表；这是用户明确要求的，多等一会儿
+    list = await getListDetailAll(info.source, info.id)
+    startIndex = Math.floor(Math.random() * list.length)
+  }
+  await setTempList(listId, [...list], { ...info })
+  void playList(LIST_IDS.TEMP, startIndex)
+  markPlaybackChanged()
+  if (!shuffle && first.total > list.length) {
+    // 期间用户若切换了队列则不覆盖
+    void getListDetailAll(info.source, info.id).then(async(full) => {
+      if (full.length && listState.tempListMeta.id == listId) await setTempList(listId, [...full], { ...info })
+    }).catch((err: Error) => { console.log('[assistant] load full songlist failed:', err.message) })
+  }
+  return ok(`正在播放歌单 ${info.name}`)
+}
 
 export const searchTools: AssistantTool[] = [
   {
@@ -88,16 +115,18 @@ export const searchTools: AssistantTool[] = [
   },
   {
     name: 'search_songlist',
-    description: '按关键词搜索歌单，并在搜索页展示结果。返回前 5 个，序号从 1 开始',
+    description: '按关键词（风格、场景、歌手等）搜索在线歌单，并在搜索页展示结果。返回前 5 个，序号从 1 开始。autoplay=true 时直接播放第 1 个歌单',
     parameters: {
       type: 'object',
       properties: {
-        keyword: { type: 'string' },
+        keyword: { type: 'string', description: '搜索关键词，如“跑步”“粤语经典”' },
         source: { type: 'string', description: SOURCE_HINT },
+        autoplay: { type: 'boolean', description: '用户明确要求播放某类歌单时设为 true；只是要搜索或查看时不传' },
+        shuffle: { type: 'boolean', description: 'autoplay 时从随机位置开始' },
       },
       required: ['keyword'],
     },
-    async handler({ keyword, source }) {
+    async handler({ keyword, source, autoplay, shuffle }) {
       const text = String(keyword ?? '').trim()
       if (!text) return fail('关键词为空')
       const sourceId = await resolveSource<SonglistSource>(source, searchSonglistState.sources)
@@ -105,6 +134,7 @@ export const searchTools: AssistantTool[] = [
       if (!list.length) return fail(`没有找到歌单“${text}”`)
       setSonglistResults(text, list)
       await syncSearchPage(text, 'songlist', sourceId)
+      if (autoplay) return playOnlineSonglist(list[0], !!shuffle)
       return ok(`找到 ${list.length} 个歌单`, list.map((l, i) => ({ index: i + 1, name: l.name, author: l.author })))
     },
   },
@@ -140,26 +170,40 @@ export const searchTools: AssistantTool[] = [
     async handler({ index, shuffle }) {
       const info = getSonglistResult(toIndex(index))
       if (!info) return fail('没有对应的歌单，请先搜索歌单')
-      const listId = `${info.source}__${info.id}`
-      const first = await getListDetail(info.id, info.source, 1)
-      if (!first.list.length) return fail('歌单是空的')
-      let list = first.list
-      let startIndex = 0
-      if (shuffle) {
-        // 随机起点需要完整列表；这是用户明确要求的，多等一会儿
-        list = await getListDetailAll(info.source, info.id)
-        startIndex = Math.floor(Math.random() * list.length)
+      return playOnlineSonglist(info, !!shuffle)
+    },
+  },
+  {
+    name: 'collect_songlist',
+    description: '把在线歌单收藏到“我的列表”（收藏整个歌单，不是单曲）。传 index 时收藏最近一次歌单搜索结果中的第 index 个；不传时收藏当前打开的歌单详情页，或正在播放的歌单',
+    parameters: {
+      type: 'object',
+      properties: {
+        index: { type: 'integer', minimum: 1, description: '歌单搜索结果序号，从 1 开始。用户指的是当前歌单时不传' },
+      },
+    },
+    async handler({ index }) {
+      let target: { id: string, source: LX.OnlineSource, name: string } | null = null
+      if (index != null) {
+        const info = getSonglistResult(toIndex(index))
+        if (!info) return fail('没有对应的歌单，请先搜索歌单')
+        target = { id: info.id, source: info.source, name: info.name }
+      } else if (commonState.componentIds[COMPONENT_IDS.songlistDetail]) {
+        const detail = songlistState.listDetailInfo
+        if (!detail.id || !detail.info.name) return fail('歌单还在加载，请稍后再试')
+        target = { id: detail.id, source: detail.source, name: detail.info.name }
+      } else if (playerState.playMusicInfo.listId == LIST_IDS.TEMP && listState.tempListMeta.songlistInfo) {
+        const info = listState.tempListMeta.songlistInfo
+        target = { id: info.id, source: info.source, name: info.name }
       }
-      await setTempList(listId, [...list], { ...info })
-      void playList(LIST_IDS.TEMP, startIndex)
-      markPlaybackChanged()
-      if (!shuffle && first.total > list.length) {
-        // 先用第一页开始播放，后台补全剩余歌曲；期间用户若切换了队列则不覆盖
-        void getListDetailAll(info.source, info.id).then(async(full) => {
-          if (full.length && listState.tempListMeta.id == listId) await setTempList(listId, [...full], { ...info })
-        }).catch((err: Error) => { console.log('[assistant] load full songlist failed:', err.message) })
-      }
-      return ok(`正在播放歌单 ${info.name}`)
+      if (!target) return fail('没有可收藏的歌单，请先搜索或打开歌单')
+
+      const collected = getCollectedList(target.id, target.source)
+      if (collected) return ok(`歌单 ${collected.name} 已在我的列表`)
+      const list = await getListDetailAll(target.source, target.id)
+      if (!list.length) return fail('歌单是空的')
+      await collectSonglist(target.id, target.source, target.name, list)
+      return ok(`已收藏歌单 ${target.name}`)
     },
   },
 ]
