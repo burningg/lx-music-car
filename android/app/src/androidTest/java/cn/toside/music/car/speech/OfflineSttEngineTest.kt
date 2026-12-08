@@ -71,9 +71,11 @@ class OfflineSttEngineTest {
         assertTrue(silence.isEndpoint())
         assertFalse(silence.heardSpeech)
 
+        // The endpoint high-passes at 200 Hz, so speech is simulated with a 440 Hz tone rather than DC.
+        val tone = { ShortArray(1280) { (3000 * kotlin.math.sin(2 * Math.PI * 440 * it / 16000)).toInt().toShort() } }
         val speech = SpeechEndpoint()
         repeat(5) { speech.accept(ShortArray(1280), 1280) }
-        repeat(4) { speech.accept(ShortArray(1280) { 3000 }, 1280) }
+        repeat(4) { speech.accept(tone(), 1280) }
         assertTrue(speech.heardSpeech)
         repeat(14) { speech.accept(ShortArray(1280), 1280) }
         assertFalse(speech.isEndpoint())
@@ -82,7 +84,7 @@ class OfflineSttEngineTest {
 
         // Continuous talking with short pauses is limited only by the 20 s cap.
         val sustained = SpeechEndpoint()
-        val talk = { block: Int -> ShortArray(1280) { if (block % 4 == 0) 0 else 3000 } }
+        val talk = { block: Int -> if (block % 4 == 0) ShortArray(1280) else tone() }
         for (block in 0 until 249) sustained.accept(talk(block), 1280)
         assertFalse(sustained.isEndpoint())
         sustained.accept(talk(249), 1280)
@@ -120,6 +122,37 @@ class OfflineSttEngineTest {
         }
         assertTrue(endpoint.heardSpeech)
         val silenceAfterSpeech = position - (speechEnd - 1600) // Last syllable ends 100 ms before speechEnd.
+        assertTrue("Ended too early: $silenceAfterSpeech", silenceAfterSpeech >= 19200)
+        assertTrue("Ended too late: $silenceAfterSpeech", silenceAfterSpeech < 19200 + 2 * 1280)
+    }
+
+    @Test
+    fun testEndpointIgnoresCabinNoiseAfterSpeech() {
+        val random = java.util.Random(11)
+        val endpoint = SpeechEndpoint()
+        val speechStart = 16000
+        val speechEnd = speechStart + 24000
+        var position = 0
+        while (!endpoint.isEndpoint()) {
+            val block = ShortArray(1280)
+            for (i in block.indices) {
+                val n = position + i
+                // Quiet cabin plus strong engine/road rumble below the high-pass cut-off.
+                var sample = random.nextGaussian() * 250 + 6000 * kotlin.math.sin(2 * Math.PI * 45 * n / 16000)
+                if (n in speechStart until speechEnd && (n - speechStart) % 4800 < 3200) {
+                    sample += 8000 * kotlin.math.sin(2 * Math.PI * 220 * n / 16000)
+                } else if (n >= speechEnd && (n - speechEnd) % 9600 < 4000) {
+                    // 250 ms bursts every 600 ms: well above the noise floor, ~15 dB below the speech.
+                    sample += random.nextGaussian() * 1000
+                }
+                block[i] = sample.toInt().coerceIn(-32768, 32767).toShort()
+            }
+            endpoint.accept(block, block.size)
+            position += block.size
+            assertTrue("Endpoint not reached at $position", position < speechEnd + 32000)
+        }
+        assertTrue(endpoint.heardSpeech)
+        val silenceAfterSpeech = position - (speechEnd - 1600)
         assertTrue("Ended too early: $silenceAfterSpeech", silenceAfterSpeech >= 19200)
         assertTrue("Ended too late: $silenceAfterSpeech", silenceAfterSpeech < 19200 + 2 * 1280)
     }
