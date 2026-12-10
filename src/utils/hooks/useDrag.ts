@@ -19,7 +19,6 @@ export const useDrag = (onSetProgress: (progress: number) => void, onDragState: 
     if (val > 1) val = 1
 
     setDragProgress(info.current.dragStartProgress = info.current.dragProgress = val)
-    // dragProgress.value = msEvent.msDownProgress = val
     onDragState(true)
   }, [onDragState, setDragProgress])
   const onDragEnd = useCallback(() => {
@@ -27,9 +26,13 @@ export const useDrag = (onSetProgress: (progress: number) => void, onDragState: 
     info.current.isDraging = false
     onDragState(false)
   }, [onDragState, onSetProgress])
+  /** 手势被父级抢走：结束拖动但不跳转 */
+  const onDragCancel = useCallback(() => {
+    info.current.isDraging = false
+    onDragState(false)
+  }, [onDragState])
   const onDrag = useCallback((offsetX: number) => {
     if (!info.current.isDraging) return
-    // dragging.value ||= true
 
     let progress = info.current.dragStartProgress + (offsetX - info.current.dragStartX) / info.current.progressWidth
     if (progress > 1) progress = 1
@@ -41,14 +44,12 @@ export const useDrag = (onSetProgress: (progress: number) => void, onDragState: 
     info.current.progressWidth = e.nativeEvent.layout.width
   }, [])
 
-  // const onPress = useCallback((locationX: number) => {
-  //   onSetProgress(locationX / info.current.progressWidth)
-  // }, [onSetProgress])
 
   return {
     onLayout,
     onDragStart,
     onDragEnd,
+    onDragCancel,
     onDrag,
   }
 }

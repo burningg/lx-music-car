@@ -15,7 +15,7 @@ const getSpeechLanguage = (text: string) => {
 /**
  * 把助手的回复呈现给用户：Toast 显示 + 语音播报。
  * 开了读屏（TalkBack）时交给读屏播报，避免两个声音叠在一起；否则用系统 TTS。
- * 系统 TTS 不可用（旧版 APK、没装引擎、缺语言包）时退回读屏播报接口。
+ * 系统 TTS 不可用（旧版 APK、没装引擎、缺语言包）时只有 Toast，并把原生诊断写进应用日志。
  * 返回时播报已结束（或超时），调用方据此决定何时恢复音乐。
  */
 export const presentReply = async(text: string): Promise<void> => {
@@ -27,7 +27,6 @@ export const presentReply = async(text: string): Promise<void> => {
     screenReader = await AccessibilityInfo.isScreenReaderEnabled()
   } catch {}
   if (screenReader) {
-    log.info('[tts] screen reader is on, announcing via TalkBack')
     AccessibilityInfo.announceForAccessibility(message)
     return
   }
@@ -38,12 +37,11 @@ export const presentReply = async(text: string): Promise<void> => {
     new Promise<'timeout'>(resolve => { timer = setTimeout(() => { resolve('timeout') }, SPEAK_TIMEOUT) }),
   ])
   clearTimeout(timer)
-  // 写进应用内日志（设置 → 其他 → 查看日志），车机上不接 adb 也能看到 TTS 卡在哪一步
-  log.info(`[tts] lang=${language} result=${String(spoken)}`)
-  for (const line of await drainSpeechLogs()) log.info(`[tts] ${line}`)
-  if (spoken === false) {
-    log.warn('[tts] system TTS did not speak, falling back to accessibility announcement')
-    AccessibilityInfo.announceForAccessibility(message)
+  const diagnostics = await drainSpeechLogs()
+  // 只在没读出来时写进应用内日志（设置 → 其他 → 查看日志），车机上不接 adb 也能看到 TTS 卡在哪一步
+  if (spoken !== true) {
+    log.warn(`[tts] lang=${language} result=${String(spoken)}`)
+    for (const line of diagnostics) log.warn(`[tts] ${line}`)
   }
 }
 

@@ -1,7 +1,6 @@
 import { useRef, useImperativeHandle, forwardRef, useState } from 'react'
 import { useI18n } from '@/lang'
 import { Sheet, type SheetType, type SheetHeader, type SheetQuickAction } from '@/components/car'
-import { type Position } from '@/components/common/Menu'
 
 export interface SelectInfo {
   listId: string
@@ -13,16 +12,10 @@ const initSelectInfo = {}
 export interface ListMenuProps {
   onPlay: (selectInfo: SelectInfo) => void
   onCollect: (selectInfo: SelectInfo) => void
-  onHideMenu: () => void
 }
 export interface ListMenuType {
-  show: (selectInfo: SelectInfo, position?: Position) => void
+  show: (selectInfo: SelectInfo) => void
 }
-
-export type {
-  Position,
-}
-
 export default forwardRef<ListMenuType, ListMenuProps>((props, ref) => {
   const t = useI18n()
   const sheetRef = useRef<SheetType>(null)
@@ -62,7 +55,6 @@ export default forwardRef<ListMenuType, ListMenuProps>((props, ref) => {
       header={header}
       quick={quick}
       onPress={handlePress}
-      onHide={props.onHideMenu}
     />
   )
 })

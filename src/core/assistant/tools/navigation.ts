@@ -5,20 +5,20 @@ import commonState from '@/store/common/state'
 import playerState from '@/store/player/state'
 import { fail, ok, type AssistantTool } from './types'
 
-export const MENU_TO_NAV: Record<string, { nav: NAV_ID_Type, label: string }> = {
-  search: { nav: 'nav_search', label: '搜索' },
-  songlist: { nav: 'nav_songlist', label: '歌单广场' },
-  leaderboard: { nav: 'nav_top', label: '排行榜' },
-  my_list: { nav: 'nav_love', label: '我的列表' },
-  setting: { nav: 'nav_setting', label: '设置' },
-}
-
-export const NAV_LABELS: Record<NAV_ID_Type, string> = {
+const NAV_LABELS: Record<NAV_ID_Type, string> = {
   nav_search: '搜索',
   nav_songlist: '歌单广场',
   nav_top: '排行榜',
   nav_love: '我的列表',
   nav_setting: '设置',
+}
+/** 工具参数里的页面名 → 主页 tab */
+export const MENU_TO_NAV: Record<string, NAV_ID_Type> = {
+  search: 'nav_search',
+  songlist: 'nav_songlist',
+  leaderboard: 'nav_top',
+  my_list: 'nav_love',
+  setting: 'nav_setting',
 }
 
 /** 当前所处页面的描述，供 system prompt 使用 */
@@ -71,8 +71,8 @@ export const navigationTools: AssistantTool[] = [
       }
       const target = MENU_TO_NAV[String(menu)]
       if (!target) return fail('未知页面')
-      if (!await switchNav(target.nav)) return fail('页面未就绪')
-      return ok(`已打开${target.label}`)
+      if (!await switchNav(target)) return fail('页面未就绪')
+      return ok(`已打开${NAV_LABELS[target]}`)
     },
   },
 ]

@@ -1,10 +1,6 @@
 import { useRef, useEffect, useState, useCallback } from 'react'
 import { type LayoutChangeEvent, type LayoutRectangle, View } from 'react-native'
 
-// import music from '@/utils/musicSdk'
-// import InsetShadow from 'react-native-inset-shadow'
-// import TipList from './components/TipList'
-// import MusicList from './components/MusicList'
 import HeaderBar, { type HeaderBarProps, type HeaderBarType } from './HeaderBar'
 import searchState, { type SearchType } from '@/store/search/state'
 import searchMusicState from '@/store/search/music/state'
@@ -60,7 +56,6 @@ export default () => {
 
   useEffect(() => {
     void getSearchSetting().then(info => {
-      // info.type = 'music'
       searchInfo.current.temp_source = info.temp_source
       searchInfo.current.source = info.source
       searchInfo.current.searchType = info.type

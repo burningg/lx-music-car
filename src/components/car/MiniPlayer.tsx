@@ -20,7 +20,7 @@ import SeekBar from './SeekBar'
 import { useCurrentMusicLoved } from './hooks'
 
 /** 设计稿 Mini Player 尺寸，页面按此预留底部空间 */
-export const MINI_PLAYER_WIDTH = 1100
+const MINI_PLAYER_WIDTH = 1100
 export const MINI_PLAYER_HEIGHT = 92
 
 const handlePlayPrev = () => { void playPrev() }

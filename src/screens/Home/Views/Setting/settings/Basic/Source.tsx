@@ -6,10 +6,9 @@ import apiSourceInfo from '@/utils/musicSdk/api-source-info'
 import { useSettingValue } from '@/store/setting/hook'
 import { useStatus, useUserApiList } from '@/store/userApi'
 import { useTheme } from '@/store/theme/hook'
-import { CarText, CarIcon } from '@/components/car'
+import { CarText, CarIcon, SettingRow } from '@/components/car'
 import { px } from '@/utils/pixelRatio'
 import Group from '../../components/Group'
-import Row from '../../components/Row'
 import RadioItem from '../../components/RadioItem'
 import StatusBadge, { type StatusTone } from '../../components/StatusBadge'
 import UserApiEditModal, { type UserApiEditModalType } from './UserApiEditModal'
@@ -74,7 +73,7 @@ export default memo(() => {
               </View>
             )
       }
-      <Row
+      <SettingRow
         title={t('setting_basic_source_user_api_btn')}
         desc={t('car_setting_source_manage_desc')}
         onPress={() => { modalRef.current?.show() }}

@@ -11,8 +11,6 @@ export default <T extends Menus>({
   menus,
   onPress,
   onHide,
-  width,
-  height,
   fontSize,
   center,
   children,
@@ -46,9 +44,7 @@ export default <T extends Menus>({
           setExpanded(false)
           onHide?.()
         }}
-        width={width}
         fontSize={fontSize}
-        height={height}
         activeId={activeId}
       />
     </>

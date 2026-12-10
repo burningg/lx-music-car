@@ -1,7 +1,6 @@
 import { useRef, useImperativeHandle, forwardRef, useState } from 'react'
 import { useI18n } from '@/lang'
 import { Sheet, type SheetType, type SheetAction, type SheetHeader, type SheetQuickAction } from '@/components/car'
-import { type Position } from '@/components/common/Menu'
 import { hasDislike } from '@/core/dislikeList'
 import { hasMusicUrlByMusic } from '@/utils/data'
 
@@ -13,9 +12,6 @@ export interface SelectInfo {
 }
 const initSelectInfo = {}
 
-const hasUrlCache = async(musicInfo: LX.Music.MusicInfo) => {
-  return hasMusicUrlByMusic(musicInfo)
-}
 
 export interface ListMenuProps {
   onPlay: (selectInfo: SelectInfo) => void
@@ -27,13 +23,8 @@ export interface ListMenuProps {
   onDislikeMusic: (selectInfo: SelectInfo) => void
 }
 export interface ListMenuType {
-  show: (selectInfo: SelectInfo, position?: Position) => void
+  show: (selectInfo: SelectInfo) => void
 }
-
-export type {
-  Position,
-}
-
 interface SheetState {
   header?: SheetHeader
   quick: SheetQuickAction[]
@@ -72,8 +63,9 @@ export default forwardRef<ListMenuType, ListMenuProps>((props: ListMenuProps, re
         actions,
       })
       requestAnimationFrame(() => { sheetRef.current?.show() })
-      void hasUrlCache(musicInfo).then((hasCache) => {
-        if (!hasCache) return
+      void hasMusicUrlByMusic(musicInfo).then((hasCache) => {
+        // 查询返回前菜单可能已换成另一首歌
+        if (!hasCache || selectInfoRef.current !== selectInfo) return
         setSheetState(state => ({
           ...state,
           actions: state.actions.map(item => item.action == 'removeCache' ? { ...item, disabled: false } : item),

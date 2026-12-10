@@ -5,12 +5,11 @@ import { CarText } from '@/components/car'
 import { px } from '@/utils/pixelRatio'
 
 // 卡片里的单选行：左侧圆形选中标记，标题 + 说明，右侧可放状态标签
-export default memo(({ check, title, desc, right, disabled, onPress }: {
+export default memo(({ check, title, desc, right, onPress }: {
   check: boolean
   title: string
   desc?: string
   right?: ReactNode
-  disabled?: boolean
   onPress: () => void
 }) => {
   const theme = useTheme()
@@ -19,8 +18,8 @@ export default memo(({ check, title, desc, right, disabled, onPress }: {
       <TouchableOpacity
         activeOpacity={0.7}
         accessibilityRole="radio"
-        accessibilityState={{ checked: check, disabled }}
-        disabled={disabled === true || check}
+        accessibilityState={{ checked: check }}
+        disabled={check}
         onPress={onPress}
         style={{
           flexDirection: 'row',
@@ -29,7 +28,6 @@ export default memo(({ check, title, desc, right, disabled, onPress }: {
           minHeight: px(80),
           paddingVertical: px(16),
           paddingHorizontal: px(28),
-          opacity: disabled ? 0.4 : 1,
         }}
       >
         <View style={{

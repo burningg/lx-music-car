@@ -1,13 +1,12 @@
 import { memo, useMemo } from 'react'
 import Section from '../components/Section'
 import Group from '../components/Group'
-import Row from '../components/Row'
 import Button from '../components/Button'
 import { sizeFormate } from '@/utils'
 import { useI18n } from '@/lang'
 import { useTheme } from '@/store/theme/hook'
 import { useVersionDownloadProgressUpdated, useVersionInfo } from '@/store/version/hook'
-import { CarText } from '@/components/car'
+import { CarText, SettingRow } from '@/components/car'
 import { showModal } from '@/core/version'
 
 const currentVer = process.versions.app
@@ -47,16 +46,16 @@ export default memo(() => {
   return (
     <Section title={t('setting_version')} desc={t('car_setting_version_desc')}>
       <Group>
-        <Row
+        <SettingRow
           title={plain(status.title)}
           desc={status.tip ? plain(status.tip) : undefined}
           right={<Button variant="primary" onPress={showModal}>{plain(t('setting_version_show_ver_modal'))}</Button>}
         />
-        <Row
+        <SettingRow
           title={label(t('version_label_current_ver'))}
           right={<CarText size={18} num color={theme['text-2']}>{currentVer}</CarText>}
         />
-        <Row
+        <SettingRow
           title={label(t('version_label_latest_ver'))}
           right={<CarText size={18} num weight={hasUpdate ? '600' : '400'} color={hasUpdate ? theme.accent : theme['text-2']}>{versionInfo.newVersion?.version ?? '—'}</CarText>}
         />

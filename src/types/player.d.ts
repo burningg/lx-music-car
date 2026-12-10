@@ -29,9 +29,9 @@ declare global {
          */
         musicInfo: PlayMusic
         /**
-          * 当前播放歌曲的列表 id
+          * 当前播放歌曲的列表 id；“稍后播放”添加的歌曲为 LIST_IDS.PLAY_LATER（null）
           */
-        listId: string
+        listId: string | null
         /**
           * 是否属于 “稍后播放”
           */

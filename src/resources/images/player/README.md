@@ -1,6 +1,6 @@
 # Player icons
 
-Phosphor Icons (regular weight): `shuffle`, `repeat`, `queue`, `corners-out`.
+Phosphor Icons (regular weight): `shuffle`, `repeat`, `queue`.
 Source: https://github.com/phosphor-icons/core/tree/main/assets/regular
 License: MIT (see `LICENSE`).
 

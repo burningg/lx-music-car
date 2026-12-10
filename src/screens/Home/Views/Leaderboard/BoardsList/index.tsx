@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { ScrollView } from 'react-native'
 import ListItem from './ListItem'
-import ListMenu, { type ListMenuType, type Position } from './ListMenu'
+import ListMenu, { type ListMenuType } from './ListMenu'
 import { type BoardItem } from '@/store/leaderboard/state'
 import { px } from '@/utils/pixelRatio'
 
@@ -18,9 +18,9 @@ export interface BoardsListProps {
 export default ({ list, activeId, source, onPress, onPlay, onCollect }: BoardsListProps) => {
   const listMenuRef = useRef<ListMenuType>(null)
 
-  const handleLongPress = (item: BoardItem, position: Position) => {
+  const handleLongPress = (item: BoardItem) => {
     const index = list.findIndex(board => board.id == item.id)
-    listMenuRef.current?.show({ listId: item.id, name: item.name, index }, position)
+    listMenuRef.current?.show({ listId: item.id, name: item.name, index })
   }
 
   return (
@@ -31,11 +31,10 @@ export default ({ list, activeId, source, onPress, onPlay, onCollect }: BoardsLi
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps={'always'}
       >
-        {list.map((item, index) => (
+        {list.map((item) => (
           <ListItem
             key={item.id}
             item={item}
-            index={index}
             active={activeId == item.id}
             source={source}
             onPress={onPress}
@@ -45,7 +44,6 @@ export default ({ list, activeId, source, onPress, onPlay, onCollect }: BoardsLi
       </ScrollView>
       <ListMenu
         ref={listMenuRef}
-        onHideMenu={() => {}}
         onPlay={({ listId }) => { onPlay(listId) }}
         onCollect={({ listId, name }) => { onCollect(listId, name) }}
       />

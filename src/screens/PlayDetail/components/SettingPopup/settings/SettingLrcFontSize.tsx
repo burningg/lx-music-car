@@ -3,12 +3,10 @@ import { updateSetting } from '@/core/common'
 import { useI18n } from '@/lang'
 import SettingSlider from './SettingSlider'
 
-export default ({ direction, onPreview }: {
-  direction: 'horizontal' | 'vertical'
+export default ({ onPreview }: {
   onPreview: (value: number | null) => void
 }) => {
-  const settingKey = direction == 'horizontal' ? 'playDetail.horizontal.style.lrcFontSize' : 'playDetail.vertical.style.lrcFontSize'
-  const lrcFontSize = useSettingValue(settingKey)
+  const lrcFontSize = useSettingValue('playDetail.horizontal.style.lrcFontSize')
   const t = useI18n()
 
   return (
@@ -20,7 +18,7 @@ export default ({ direction, onPreview }: {
       step={2}
       onValueChange={onPreview}
       onSlidingComplete={value => {
-        updateSetting({ [settingKey]: value })
+        updateSetting({ 'playDetail.horizontal.style.lrcFontSize': value })
         onPreview(null)
       }}
     />

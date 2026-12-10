@@ -46,10 +46,6 @@ declare global {
        */
       'common.drawerLayoutPosition': 'left' | 'right'
 
-      /**
-       * 启用首页滑动
-       */
-      'common.homePageScroll': boolean
 
       /**
        * 允许通过底栏进度条调整进度
@@ -151,15 +147,6 @@ declare global {
        */
       'player.cacheSize': string
 
-      /**
-       * 定时暂停播放-倒计时时间
-       */
-      'player.timeoutExit': string
-
-      /**
-       * 定时暂停播放-是否等待歌曲播放完毕再暂停
-       */
-      'player.timeoutExitPlayed': boolean
 
       /**
        * 点击相同列表内的歌曲切歌时是否清空已播放列表（随机模式下列表内所有歌曲会重新参与随机）
@@ -221,10 +208,6 @@ declare global {
        */
       'playDetail.style.align': 'center' | 'left' | 'right'
 
-      /**
-       * 竖屏歌词字体大小
-       */
-      'playDetail.vertical.style.lrcFontSize': number
 
       /**
        * 横屏歌词字体大小

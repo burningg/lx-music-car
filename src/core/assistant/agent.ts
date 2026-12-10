@@ -1,7 +1,7 @@
 import { type Message } from '@/lang'
-import { AssistantError, chatCompletion, isAssistantReady, isNetworkError, type ChatMessage } from './client'
+import { AssistantError, chatCompletion, isAssistantReady, type ChatMessage } from './client'
 import { matchQuickIntent } from './quickIntent'
-import { SESSION_IDLE_TIMEOUT, clearSession } from './session'
+import { SESSION_IDLE_TIMEOUT, clearSession, setRunSignal } from './session'
 import { executeTool, getToolDefinitions } from './tools'
 import { getCurrentPageLabel } from './tools/navigation'
 import { getMyPlaylistNames } from './tools/mylist'
@@ -9,7 +9,7 @@ import { getCurrentSong } from './tools/player'
 import playerState from '@/store/player/state'
 
 /** 单次对话里最多执行几轮工具调用 */
-export const MAX_TOOL_ROUNDS = 5
+const MAX_TOOL_ROUNDS = 5
 /** 保留最近几轮对话，用于“播放第二首”这类追问 */
 const MAX_HISTORY_TURNS = 6
 const MAX_PLAYLIST_NAMES = 30
@@ -19,6 +19,7 @@ const MAX_REPLY_LENGTH = 80
 let history: ChatMessage[][] = []
 let lastActiveAt = 0
 let currentRun = 0
+let currentController: AbortController | null = null
 const touch = () => { lastActiveAt = Date.now() }
 
 const buildSystemPrompt = () => {
@@ -65,8 +66,6 @@ const trimHistory = () => {
   if (history.length > MAX_HISTORY_TURNS) history = history.slice(-MAX_HISTORY_TURNS)
 }
 
-const stringifyToolResult = (result: Awaited<ReturnType<typeof executeTool>>) => JSON.stringify(result)
-
 /**
  * 处理一句用户指令，返回要呈现给用户的回复。
  * 先走本地快捷指令（不联网）；没匹配上再交给模型，模型可调用工具，最多 MAX_TOOL_ROUNDS 轮。
@@ -75,7 +74,10 @@ const stringifyToolResult = (result: Awaited<ReturnType<typeof executeTool>>) =>
 export const runAssistant = async(userText: string): Promise<string | null> => {
   const text = userText.trim()
   if (!text) return null
-  const runId = ++currentRun
+  cancelAssistant()
+  const runId = currentRun
+  const controller = currentController = new AbortController()
+  setRunSignal(controller.signal)
   const now = Date.now()
   if (now - lastActiveAt > SESSION_IDLE_TIMEOUT) {
     history = []
@@ -90,6 +92,7 @@ export const runAssistant = async(userText: string): Promise<string | null> => {
     return runId == currentRun ? result.message : null
   }
 
+  // 识别期间用户可能关掉了助手：关闭后不能再带着 API Key 请求模型
   if (!isAssistantReady()) return t('assistant_error_config')
 
   const turn: ChatMessage[] = [{ role: 'user', content: text }]
@@ -99,7 +102,7 @@ export const runAssistant = async(userText: string): Promise<string | null> => {
     // 多一次不带工具的请求：用满工具轮数后强制模型给出文字结论
     for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
       const messages: ChatMessage[] = [{ role: 'system', content: buildSystemPrompt() }, ...history.flat(), ...turn]
-      const result = await chatCompletion(messages, round < MAX_TOOL_ROUNDS ? tools : undefined)
+      const result = await chatCompletion(messages, round < MAX_TOOL_ROUNDS ? tools : undefined, controller.signal)
       if (runId != currentRun) return null
 
       if (!result.toolCalls.length) {
@@ -116,17 +119,24 @@ export const runAssistant = async(userText: string): Promise<string | null> => {
         const toolResult = await executeTool(call.function.name, call.function.arguments)
         if (runId != currentRun) return null
         lastToolMessage = toolResult.message
-        turn.push({ role: 'tool', tool_call_id: call.id, content: stringifyToolResult(toolResult) })
+        turn.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(toolResult) })
       }
     }
     return lastToolMessage || t('assistant_error_unknown')
   } catch (err) {
     if (runId != currentRun) return null
     console.log('[assistant] run failed:', err instanceof Error ? err.message : err)
-    // 网络不可用：本地快捷指令已在上面尝试过，这里只提示
-    if (isNetworkError(err)) return t('assistant_error_network')
     return describeError(err)
+  } finally {
+    if (currentController === controller) currentController = null
   }
+}
+
+/** 让正在进行的指令失效：中止模型请求，之后返回的结果和工具调用都会被丢弃 */
+export const cancelAssistant = () => {
+  ++currentRun
+  currentController?.abort()
+  currentController = null
 }
 
 /** 清空对话上下文（例如关闭助手、更换 Key 时） */

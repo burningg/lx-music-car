@@ -50,13 +50,12 @@ public class VoiceKeyModule extends ReactContextBaseJavaModule implements Lifecy
     UiThreadUtil.runOnUiThread(() -> keys.setEnabled(enabled && !invalidated && context.getLifecycleState() == LifecycleState.RESUMED));
   }
 
-  /** bound: running now; allowed: listed in the system settings; wanted: restored after a force-stop. */
+  /** bound: running now; allowed: listed in the system settings. */
   @ReactMethod
   public void getServiceStatus(Promise promise) {
     WritableMap status = Arguments.createMap();
     status.putBoolean("bound", VoiceKeyServiceRestore.isBound());
     status.putBoolean("allowed", VoiceKeyServiceRestore.allowedInSettings(context));
-    status.putBoolean("wanted", VoiceKeyServiceRestore.isWanted(context));
     promise.resolve(status);
   }
   /** Turns the service on over the car's adbd; the car may ask the driver to allow debugging. */
@@ -78,9 +77,7 @@ public class VoiceKeyModule extends ReactContextBaseJavaModule implements Lifecy
     VoiceKeyHandler.Action action = keys.dispatch(event.getDeviceId(), event.getKeyCode(), event.getScanCode(),
       event.getAction(), event.getRepeatCount(), event.getDownTime(), event.isCanceled());
     if (action == VoiceKeyHandler.Action.TRIGGER) {
-      WritableMap data = Arguments.createMap();
-      data.putInt("keyCode", event.getKeyCode());
-      context.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class).emit("voice-key", data);
+      context.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class).emit("voice-key", null);
     }
     return action != VoiceKeyHandler.Action.PASS;
   }

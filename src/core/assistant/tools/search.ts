@@ -15,7 +15,7 @@ import songlistState from '@/store/songlist/state'
 import searchMusicState, { type Source as MusicSource } from '@/store/search/music/state'
 import searchSonglistState, { type ListInfoItem as SonglistInfo, type Source as SonglistSource } from '@/store/search/songlist/state'
 import { getSearchSetting, saveSearchSetting } from '@/utils/data'
-import { getMusicResult, getSonglistResult, markPlaybackChanged, setMusicResults, setSonglistResults } from '../session'
+import { CANCELLED_MESSAGE, getMusicResult, getSonglistResult, isRunCancelled, markPlaybackChanged, setMusicResults, setSonglistResults } from '../session'
 import { backToHome, switchNav } from './navigation'
 import { fail, ok, toIndex, type AssistantTool, type ToolResult } from './types'
 
@@ -52,6 +52,7 @@ const playOnlineSonglist = async(info: SonglistInfo, shuffle: boolean): Promise<
     list = await getListDetailAll(info.source, info.id)
     startIndex = Math.floor(Math.random() * list.length)
   }
+  if (isRunCancelled()) return fail(CANCELLED_MESSAGE)
   await setTempList(listId, [...list], { ...info })
   void playList(LIST_IDS.TEMP, startIndex)
   markPlaybackChanged()
@@ -83,9 +84,10 @@ export const searchTools: AssistantTool[] = [
       const sourceId = await resolveSource<MusicSource>(source, searchMusicState.sources)
       const list = await searchMusic(text, 1, sourceId)
       if (!list.length) return fail(`没有找到“${text}”`)
-      setMusicResults(text, list)
+      setMusicResults(list)
       await syncSearchPage(text, 'music', sourceId)
       if (autoplay) {
+        if (isRunCancelled()) return fail(CANCELLED_MESSAGE)
         handlePlay(list[0])
         markPlaybackChanged()
         return ok(`正在播放 ${list[0].name} - ${list[0].singer}`, formatMusic(list.slice(0, 1)))
@@ -132,7 +134,7 @@ export const searchTools: AssistantTool[] = [
       const sourceId = await resolveSource<SonglistSource>(source, searchSonglistState.sources)
       const list = await searchSonglist(text, 1, sourceId)
       if (!list.length) return fail(`没有找到歌单“${text}”`)
-      setSonglistResults(text, list)
+      setSonglistResults(list)
       await syncSearchPage(text, 'songlist', sourceId)
       if (autoplay) return playOnlineSonglist(list[0], !!shuffle)
       return ok(`找到 ${list.length} 个歌单`, list.map((l, i) => ({ index: i + 1, name: l.name, author: l.author })))

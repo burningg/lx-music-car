@@ -13,9 +13,7 @@ import SettingPlaybackRate from './settings/SettingPlaybackRate'
 import SettingLrcFontSize from './settings/SettingLrcFontSize'
 import SettingLrcAlign from './settings/SettingLrcAlign'
 
-export interface SettingPopupProps extends Omit<PopupProps, 'children'> {
-  direction: 'vertical' | 'horizontal'
-}
+export type SettingPopupProps = Omit<PopupProps, 'children'>
 
 export interface SettingPopupType {
   show: () => void
@@ -23,11 +21,11 @@ export interface SettingPopupType {
 
 type SettingsTab = 'audio' | 'lyrics'
 
-const SettingsContent = ({ direction, tab }: Pick<SettingPopupProps, 'direction'> & { tab: SettingsTab }) => {
+const SettingsContent = ({ tab }: { tab: SettingsTab }) => {
   const t = useI18n()
   const theme = useTheme()
   const [previewSize, setPreviewSize] = useState<number | null>(null)
-  const fontSize = useSettingValue(direction == 'horizontal' ? 'playDetail.horizontal.style.lrcFontSize' : 'playDetail.vertical.style.lrcFontSize')
+  const fontSize = useSettingValue('playDetail.horizontal.style.lrcFontSize')
   const align = useSettingValue('playDetail.style.align')
 
   return (
@@ -42,7 +40,7 @@ const SettingsContent = ({ direction, tab }: Pick<SettingPopupProps, 'direction'
           <SettingsText size={42 * (previewSize ?? fontSize) / 220} weight="600" lineHeight={1.3} numberOfLines={1} style={{ textAlign: align }}>{t('play_detail_setting_preview_lyric')}</SettingsText>
           <SettingsText size={24} color={theme['text-3']} lineHeight={1.4} numberOfLines={1} style={{ textAlign: align }}>{t('play_detail_setting_preview_next')}</SettingsText>
         </View>
-        <SettingLrcFontSize direction={direction} onPreview={setPreviewSize} />
+        <SettingLrcFontSize onPreview={setPreviewSize} />
         <SettingLrcAlign />
         <View style={{ height: px(1), backgroundColor: theme.hairline }} />
         <SettingLyricProgress />
@@ -53,7 +51,7 @@ const SettingsContent = ({ direction, tab }: Pick<SettingPopupProps, 'direction'
 
 /** Pen 12 / 12b：声音与歌词分屏，760×960 浮层；保留可滚动内容与固定关闭入口。 */
 export default forwardRef<SettingPopupType, SettingPopupProps>(({
-  direction, position = direction == 'horizontal' ? 'right' : 'bottom', onHide, keyHide = true, bgHide = true, closeBtn = true, title,
+  position = 'right', onHide, keyHide = true, bgHide = true, closeBtn = true, title,
 }, ref) => {
   const [visible, setVisible] = useState(false)
   const [tab, setTab] = useState<SettingsTab>('audio')
@@ -103,7 +101,7 @@ export default forwardRef<SettingPopupType, SettingPopupProps>(({
               </Pressable>
             ))}
           </View>
-          {visible ? <SettingsContent key={tab} direction={direction} tab={tab} /> : null}
+          {visible ? <SettingsContent key={tab} tab={tab} /> : null}
           <View style={{ minHeight: px(64), flexDirection: 'row', alignItems: 'center', gap: px(24) }}>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: px(10) }}>
               <CarIcon name="lucide-check" size={20} color={theme['text-2']} />

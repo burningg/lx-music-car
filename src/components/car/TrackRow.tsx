@@ -1,4 +1,4 @@
-import { memo, useRef } from 'react'
+import { memo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import Image from '@/components/common/Image'
 import { useTheme } from '@/store/theme/hook'
@@ -12,8 +12,6 @@ export const TRACK_ROW_HEIGHT = 92
 export const TRACK_ROW_GAP = 12
 export const TRACK_ROW_LARGE_HEIGHT = 112
 
-/** 更多按钮在屏幕上的位置，用于弹出菜单定位 */
-export interface TrackRowMorePosition { x: number, y: number, w: number, h: number }
 
 export interface TrackRowProps {
   /** 详情页使用大号触控行，其他列表保留原尺寸。 */
@@ -30,19 +28,13 @@ export interface TrackRowProps {
   selected?: boolean
   onPress?: () => void
   onLongPress?: () => void
-  onMore?: (position: TrackRowMorePosition) => void
+  onMore?: () => void
 }
 
 // 设计稿 Track Row：高 92，内边距 0/20，间距 20，圆角 16
 export default memo(({ size = 'default', index, title, artist, pic, badge, duration, playing, selectMode, selected, onPress, onLongPress, onMore }: TrackRowProps) => {
   const theme = useTheme()
   const large = size == 'large'
-  const moreRef = useRef<TouchableOpacity>(null)
-  const handleMore = () => {
-    moreRef.current?.measure((fx, fy, width, height, pageX, pageY) => {
-      onMore?.({ x: Math.ceil(pageX), y: Math.ceil(pageY), w: Math.ceil(width), h: Math.ceil(height) })
-    })
-  }
   const backgroundColor = selected ? theme['accent-soft'] : playing ? theme.glass : undefined
 
   let lead
@@ -102,7 +94,7 @@ export default memo(({ size = 'default', index, title, artist, pic, badge, durat
         </View>
       ) : null}
       {duration ? <CarText size={large ? 20 : 16} num color={theme['text-3']}>{duration}</CarText> : null}
-      {onMore && !selectMode ? <IconButton ref={moreRef} icon="lucide-ellipsis" iconSize={large ? 28 : 24} size={large ? 48 : 24} touchSize={64} color={theme['text-3']} onPress={handleMore} /> : null}
+      {onMore && !selectMode ? <IconButton icon="lucide-ellipsis" iconSize={large ? 28 : 24} size={large ? 48 : 24} touchSize={64} color={theme['text-3']} onPress={onMore} /> : null}
     </TouchableOpacity>
   )
 })

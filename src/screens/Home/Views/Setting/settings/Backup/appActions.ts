@@ -26,16 +26,18 @@ export const handleExportAppBackup = async(path: string) => {
 
 export const handleImportAppBackup = async(path: string) => {
   toast(global.i18n.t('setting_backup_app_reading'))
-  const backup = parseAppBackup(await handleReadFile(path))
+  const { backup, skipped } = parseAppBackup(await handleReadFile(path))
   const { lists, userApis, setting } = backup.data
+  let message = global.i18n.t('setting_backup_app_confirm', {
+    date: new Date(backup.createdAt).toLocaleString(),
+    lists: lists.userList.length + 2,
+    sources: userApis.length,
+    apiKey: global.i18n.t(setting['assistant.apiKey'] ? 'setting_backup_app_confirm_api_key_included' : 'setting_backup_app_confirm_api_key_excluded'),
+  })
+  if (skipped) message += '\n\n' + global.i18n.t('setting_backup_app_confirm_skipped', { count: skipped })
   if (!await confirmDialog({
     title: global.i18n.t('setting_backup_app_import'),
-    message: global.i18n.t('setting_backup_app_confirm', {
-      date: new Date(backup.createdAt).toLocaleString(),
-      lists: lists.userList.length + 2,
-      sources: userApis.length,
-      apiKey: global.i18n.t(setting['assistant.apiKey'] ? 'setting_backup_app_confirm_api_key_included' : 'setting_backup_app_confirm_api_key_excluded'),
-    }),
+    message,
     confirmButtonText: global.i18n.t('setting_backup_app_confirm_button'),
     danger: true,
     bgClose: false,

@@ -1,5 +1,4 @@
 import { memo, useState, useEffect } from 'react'
-import Row from '../../components/Row'
 
 // import { gzip, ungzip } from 'pako'
 
@@ -7,6 +6,7 @@ import Button from '../../components/Button'
 import { toast } from '@/utils/tools'
 import { useI18n } from '@/lang'
 import { clearLyric, clearOtherSource, getMetaCache } from '@/utils/data'
+import { SettingRow } from '@/components/car'
 
 export default memo(() => {
   const t = useI18n()
@@ -54,12 +54,12 @@ export default memo(() => {
   const countLabel = (keys: string[] | null) => keys == null ? t('setting_other_cache_getting') : t('car_setting_cache_count', { num: keys.length })
   return (
     <>
-      <Row
+      <SettingRow
         title={t('car_setting_other_source_cache')}
         desc={countLabel(cacheInfo.otherSourceKeys)}
         right={<Button disabled={otherSourceCleaning || !cacheInfo.otherSourceKeys?.length} icon="lucide-trash-2" variant="danger" onPress={handleCleanOtherSourceCache}>{t('car_setting_clear')}</Button>}
       />
-      <Row
+      <SettingRow
         title={t('car_setting_lyric_cache')}
         desc={countLabel(cacheInfo.lyricKeys)}
         right={<Button disabled={lyricCleaning || !cacheInfo.lyricKeys?.length} icon="lucide-trash-2" variant="danger" onPress={handleCleanLyricKeysCache}>{t('car_setting_clear')}</Button>}

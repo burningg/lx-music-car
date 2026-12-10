@@ -33,6 +33,15 @@ const Avatar = memo(({ comment }: { comment: Comment }) => {
   )
 })
 
+// 图片行先测出评论列宽度，宽图按列宽缩放，避免溢出
+const ImageRow = ({ images }: { images: string[] }) => {
+  const [maxWidth, setMaxWidth] = useState(0)
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: px(10), marginTop: px(4) }} onLayout={e => { setMaxWidth(e.nativeEvent.layout.width) }}>
+      {maxWidth ? images.map((url, index) => <CommentImage key={String(index)} url={url} maxWidth={maxWidth} />) : null}
+    </View>
+  )
+}
 const ReplyLine = ({ comment }: { comment: Comment }) => {
   const theme = useTheme()
   return (
@@ -73,9 +82,7 @@ export default memo(({ comment }: { comment: Comment }) => {
         <TextBody comment={comment} />
         {comment.images?.length
           ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: px(10), marginTop: px(4) }}>
-              {comment.images.map((url, index) => <CommentImage key={String(index)} url={url} />)}
-            </View>
+            <ImageRow images={comment.images} />
             )
           : null}
         {comment.reply?.length

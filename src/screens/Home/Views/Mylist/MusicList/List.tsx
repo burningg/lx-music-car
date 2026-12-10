@@ -7,18 +7,17 @@ import playerState from '@/store/player/state'
 import { getListPosition, getListPrevSelectId, saveListPosition } from '@/utils/data'
 // import { useMusicList } from '@/store/list/hook'
 import { getListMusics, setActiveList } from '@/core/list'
-import ListItem, { ITEM_HEIGHT } from './ListItem'
+import ListItem, { getItemHeight } from './ListItem'
 import { createStyle } from '@/utils/tools'
 import { usePlayInfo, usePlayMusicInfo } from '@/store/player/hook'
-import type { Position } from './ListMenu'
-import type { SelectMode } from './MultipleModeBar'
+import type { SelectMode } from '@/components/car'
 import { useActiveListId } from '@/store/list/hook'
 import { useSettingValue } from '@/store/setting/hook'
 
 type FlatListType = FlatListProps<LX.Music.MusicInfo>
 
 export interface ListProps {
-  onShowMenu: (musicInfo: LX.Music.MusicInfo, index: number, position: Position) => void
+  onShowMenu: (musicInfo: LX.Music.MusicInfo, index: number) => void
   onMuiltSelectMode: () => void
   onSelectAll: (isAll: boolean) => void
 }
@@ -222,10 +221,7 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
   }
 
   const handlePress = (item: LX.Music.MusicInfo, index: number) => {
-    // console.log(global.lx.homePagerIdle)
     requestAnimationFrame(() => {
-      // console.log(global.lx.homePagerIdle)
-      if (!global.lx.homePagerIdle) return
       if (isMultiSelectModeRef.current) {
         handleSelect(item, index)
       } else {
@@ -266,7 +262,8 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
   )
   const getkey: FlatListType['keyExtractor'] = item => item.id
   const getItemLayout: FlatListType['getItemLayout'] = (data, index) => {
-    return { length: ITEM_HEIGHT, offset: ITEM_HEIGHT * index, index }
+    const height = getItemHeight()
+    return { length: height, offset: height * index, index }
   }
 
   return (

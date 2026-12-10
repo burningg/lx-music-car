@@ -4,28 +4,27 @@ import type { ListInfoItem as SonglistInfo } from '@/store/search/songlist/state
 export const SESSION_IDLE_TIMEOUT = 2 * 60 * 1000
 
 interface MusicResults {
-  keyword: string
   list: LX.Music.MusicInfoOnline[]
   time: number
 }
 interface SonglistResults {
-  keyword: string
   list: SonglistInfo[]
   time: number
 }
 
 let musicResults: MusicResults | null = null
 let songlistResults: SonglistResults | null = null
-// 本轮对话中是否改变了播放状态（暂停、切歌、播放新内容）。语音识别前被暂停的歌曲只在未改变时才恢复。
-let playbackChanged = false
+// 工具每改变一次播放状态（暂停、切歌、播放新内容）加一。
+// 用计数而不是布尔值：被打断的旧指令和新指令先后读写时互不覆盖，最坏情况只是少恢复一次音乐。
+let playbackChangeCount = 0
 
 const isFresh = (time: number) => Date.now() - time <= SESSION_IDLE_TIMEOUT
 
-export const setMusicResults = (keyword: string, list: LX.Music.MusicInfoOnline[]) => {
-  musicResults = { keyword, list, time: Date.now() }
+export const setMusicResults = (list: LX.Music.MusicInfoOnline[]) => {
+  musicResults = { list, time: Date.now() }
 }
-export const setSonglistResults = (keyword: string, list: SonglistInfo[]) => {
-  songlistResults = { keyword, list, time: Date.now() }
+export const setSonglistResults = (list: SonglistInfo[]) => {
+  songlistResults = { list, time: Date.now() }
 }
 
 /** 序号从 1 开始，与返回给模型的序号一致 */
@@ -39,13 +38,19 @@ export const getSonglistResult = (index: number): SonglistInfo | null => {
 }
 export const hasMusicResults = () => !!musicResults && isFresh(musicResults.time) && musicResults.list.length > 0
 
+// 当前指令的中止信号。工具在异步操作（搜索、拉歌单）之后、改变播放之前检查它，
+// 被新指令打断的旧指令不会在新一轮录音时开始播放。
+let runSignal: AbortSignal | null = null
+export const setRunSignal = (signal: AbortSignal) => {
+  runSignal = signal
+}
+export const isRunCancelled = () => runSignal?.aborted ?? false
+export const CANCELLED_MESSAGE = '已取消'
+
 export const markPlaybackChanged = () => {
-  playbackChanged = true
+  playbackChangeCount++
 }
-export const resetPlaybackChanged = () => {
-  playbackChanged = false
-}
-export const isPlaybackChanged = () => playbackChanged
+export const getPlaybackChangeCount = () => playbackChangeCount
 
 export const clearSession = () => {
   musicResults = null

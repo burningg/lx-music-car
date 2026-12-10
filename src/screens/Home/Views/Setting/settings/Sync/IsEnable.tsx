@@ -1,9 +1,8 @@
 import { memo, useCallback, useState, useEffect, useRef, useMemo } from 'react'
 import { View } from 'react-native'
 
-import Row from '../../components/Row'
 import StatusBadge, { type StatusTone } from '../../components/StatusBadge'
-import { CarText, Toggle } from '@/components/car'
+import { CarText, Toggle, SettingRow } from '@/components/car'
 import ConfirmAlert, { type ConfirmAlertType } from '@/components/common/ConfirmAlert'
 import Input from '@/components/common/Input'
 import { connectServer, disconnectServer } from '@/plugins/sync'
@@ -153,7 +152,7 @@ export default memo(({ host, setHost, hostExtra }: {
 
   return (
     <>
-      <Row
+      <SettingRow
         title={t('setting_sync_enable')}
         desc={<View style={{ flexDirection: 'row' }}><StatusBadge tone={status.tone} label={status.label} /></View>}
         disabled={!host}
@@ -161,7 +160,7 @@ export default memo(({ host, setHost, hostExtra }: {
         right={<Toggle value={isEnableSync} disabled={!host} onChange={handleSetEnableSync} />}
       />
       <HostInput setHost={handleUpdateHost} host={host} disabled={isEnableSync} extra={hostExtra} />
-      <Row
+      <SettingRow
         title={t('car_setting_sync_device_address')}
         right={<CarText size={18} num color={theme['text-2']} selectable>{address || '—'}</CarText>}
       />

@@ -49,7 +49,7 @@ class SpeechRecognitionModule(private val context: ReactApplicationContext) :
     @ReactMethod fun removeListeners(count: Int) {}
 
     @ReactMethod
-    fun start(language: String, promise: Promise) {
+    fun start(promise: Promise) {
         main.post {
             if (invalidated || currentActivity == null || context.lifecycleState != LifecycleState.RESUMED) {
                 promise.reject("E_CANCELLED", "Voice input requires a foreground activity")
@@ -60,22 +60,30 @@ class SpeechRecognitionModule(private val context: ReactApplicationContext) :
             } else if (!OfflineSttEngine.assetsAvailable(context.assets)) {
                 promise.reject("E_UNAVAILABLE", "Bundled offline speech model is missing")
             } else {
-                // The bundled model auto-detects Chinese/English; the app locale does not select a server.
                 val session = Session(promise)
                 pending = session
                 emitState(session, "loading")
-                val watchdog = Runnable {
-                    if (pending === session) cancelPending("E_TIMEOUT", "Offline speech recognition timed out")
-                }
-                session.watchdog = watchdog
-                main.postDelayed(watchdog, 35000)
+                // First run installs the model (copy + hash of 135 MB), so loading gets a longer budget.
+                startWatchdog(session, LOADING_TIMEOUT_MS)
                 worker.execute { recognize(session) }
             }
         }
     }
 
+    // Main thread only.
+    private fun startWatchdog(session: Session, delayMs: Long) {
+        session.watchdog?.let { main.removeCallbacks(it) }
+        val watchdog = Runnable {
+            if (pending === session) cancelPending("E_TIMEOUT", "Offline speech recognition timed out")
+        }
+        session.watchdog = watchdog
+        main.postDelayed(watchdog, delayMs)
+    }
+
     private fun emitState(session: Session, state: String) {
         main.post {
+            // Recording is capped at MAX_SECONDS; the rest of the budget covers decoding.
+            if (state == "listening" && pending === session) startWatchdog(session, RECOGNIZE_TIMEOUT_MS)
             if (pending === session && !session.cancelled.get() && context.hasActiveReactInstance()) {
                 val event = Arguments.createMap().apply { putString("state", state) }
                 context.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
@@ -114,8 +122,8 @@ class SpeechRecognitionModule(private val context: ReactApplicationContext) :
             val pcm = ShortArray(1280) // 80 ms of mono 16 kHz PCM, compatible with Android 5+.
             val started = SystemClock.elapsedRealtime()
             var samplesRead = 0
-            while (!session.cancelled.get() && samplesRead < OfflineSttEngine.SAMPLE_RATE * 20 &&
-                SystemClock.elapsedRealtime() - started < 20000) {
+            while (!session.cancelled.get() && samplesRead < OfflineSttEngine.MAX_SAMPLES &&
+                SystemClock.elapsedRealtime() - started < OfflineSttEngine.MAX_SECONDS * 1000L) {
                 val count = recorder.read(pcm, 0, minOf(pcm.size, OfflineSttEngine.MAX_SAMPLES - samplesRead))
                 if (session.cancelled.get()) break
                 if (count < 0) throw AudioException()
@@ -196,4 +204,9 @@ class SpeechRecognitionModule(private val context: ReactApplicationContext) :
     }
 
     private class AudioException : Exception()
+
+    private companion object {
+        const val LOADING_TIMEOUT_MS = 120_000L
+        const val RECOGNIZE_TIMEOUT_MS = OfflineSttEngine.MAX_SECONDS * 1000L + 15_000L
+    }
 }

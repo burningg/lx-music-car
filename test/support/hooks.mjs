@@ -1,8 +1,10 @@
 // Module hooks that let Node load the app's source files under test:
 // resolves the `@/` alias and extensionless imports, loads src files as ESM
-// (TypeScript via Node's type stripping), and swaps React Native native
+// (TypeScript through the project's own compiler, so enums work and no
+// particular Node version is required), and swaps React Native native
 // modules for Node stand-ins.
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import ts from 'typescript'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import path from 'node:path'
 
@@ -15,10 +17,13 @@ const stubs = {
   'react-native-quick-base64': 'react-native-quick-base64.mjs',
   'react-native-quick-md5': 'react-native-quick-md5.mjs',
   'react-native-background-timer': 'react-native-background-timer.mjs',
+  '@react-native-async-storage/async-storage': 'async-storage.mjs',
 }
 // Source files replaced by a stub, keyed by path relative to src without extension.
 const srcStubs = {
   'utils/nativeModules/crypto': 'nativeCrypto.mjs',
+  'utils/fs': 'fs.mjs',
+  'utils/log': 'log.mjs',
 }
 
 const isFile = p => existsSync(p) && statSync(p).isFile()
@@ -52,7 +57,13 @@ export async function load(url, context, nextLoad) {
     const file = fileURLToPath(url)
     if (file.startsWith(srcDir)) {
       if (file.endsWith('.js')) return nextLoad(url, { ...context, format: 'module' })
-      if (file.endsWith('.ts')) return nextLoad(url, { ...context, format: 'module-typescript' })
+      if (file.endsWith('.ts')) {
+        const { outputText } = ts.transpileModule(readFileSync(file, 'utf8'), {
+          fileName: file,
+          compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, isolatedModules: true },
+        })
+        return { format: 'module', source: outputText, shortCircuit: true }
+      }
     }
   }
   return nextLoad(url, context)

@@ -4,7 +4,6 @@ import { CarShell, MiniPlayer } from '@/components/car'
 import { useNavActiveId } from '@/store/common/hook'
 import { px } from '@/utils/pixelRatio'
 import useWindowSize from '@/utils/hooks/useWindowSize'
-import Header from './Header'
 import Main from './Main'
 
 // 迷你播放条统一在内容区底部居中，页面切换时保持相同宽度和位置；设置页不显示
@@ -15,14 +14,14 @@ const MiniPlayerSlot = () => {
 
   useEffect(() => {
     const handleChange = (visible: boolean) => { setMultiSelect(visible) }
-    global.app_event.on('myListMultiSelectChanged', handleChange)
+    global.app_event.on('listMultiSelectChanged', handleChange)
     return () => {
-      global.app_event.off('myListMultiSelectChanged', handleChange)
+      global.app_event.off('listMultiSelectChanged', handleChange)
     }
   }, [])
 
-  // 我的音乐多选时由多选浮条接管底部，迷你播放条让位
-  if (id == 'nav_setting' || (id == 'nav_love' && multiSelect)) return null
+  // 列表多选时由多选浮条接管底部，迷你播放条让位
+  if (id == 'nav_setting' || multiSelect) return null
   return (
     <View pointerEvents="box-none" style={{
       position: 'absolute',
@@ -39,7 +38,6 @@ const MiniPlayerSlot = () => {
 export default () => {
   return (
     <CarShell>
-      <Header />
       <Main />
       <MiniPlayerSlot />
     </CarShell>

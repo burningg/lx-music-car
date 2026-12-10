@@ -44,7 +44,7 @@ export default memo(({ progress, duration, buffered, barHeight = 3, touchHeight 
   const onSetProgress = useCallback((value: number) => {
     global.app_event.setProgress(value * durationRef.current)
   }, [])
-  const { onLayout, onDragStart, onDragEnd, onDrag } = useDrag(onSetProgress, setDragging, setDragProgress)
+  const { onLayout, onDragStart, onDragEnd, onDragCancel, onDrag } = useDrag(onSetProgress, setDragging, setDragProgress)
 
   const panResponder = useRef(
     PanResponder.create({
@@ -58,6 +58,10 @@ export default memo(({ progress, duration, buffered, barHeight = 3, touchHeight 
       },
       onPanResponderRelease: () => {
         onDragEnd()
+      },
+      // 手势被父级抢走时也要结束拖动，否则进度条会停在拖动值上
+      onPanResponderTerminate: () => {
+        onDragCancel()
       },
     }),
   ).current

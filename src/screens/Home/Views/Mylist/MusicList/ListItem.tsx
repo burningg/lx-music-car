@@ -3,7 +3,8 @@ import { View } from 'react-native'
 import { TrackRow, TRACK_ROW_HEIGHT, TRACK_ROW_GAP } from '@/components/car'
 import { px } from '@/utils/pixelRatio'
 
-export const ITEM_HEIGHT = px(TRACK_ROW_HEIGHT + TRACK_ROW_GAP)
+/** px() 会随窗口缩放变化，必须在用到时再算 */
+export const getItemHeight = () => px(TRACK_ROW_HEIGHT + TRACK_ROW_GAP)
 
 export default memo(({ item, index, activeIndex, onPress, onShowMenu, onLongPress, selectedList, isMultiSelectMode, isShowAlbumName, isShowInterval }: {
   item: LX.Music.MusicInfo
@@ -11,7 +12,7 @@ export default memo(({ item, index, activeIndex, onPress, onShowMenu, onLongPres
   activeIndex: number
   onPress: (item: LX.Music.MusicInfo, index: number) => void
   onLongPress: (item: LX.Music.MusicInfo, index: number) => void
-  onShowMenu: (item: LX.Music.MusicInfo, index: number, position: { x: number, y: number, w: number, h: number }) => void
+  onShowMenu: (item: LX.Music.MusicInfo, index: number) => void
   selectedList: LX.List.ListMusics
   isMultiSelectMode: boolean
   isShowAlbumName: boolean
@@ -21,7 +22,7 @@ export default memo(({ item, index, activeIndex, onPress, onShowMenu, onLongPres
   if (isShowAlbumName && item.meta.albumName) artist += ` · ${item.meta.albumName}`
 
   return (
-    <View style={{ height: ITEM_HEIGHT, paddingBottom: px(TRACK_ROW_GAP) }}>
+    <View style={{ height: getItemHeight(), paddingBottom: px(TRACK_ROW_GAP) }}>
       <TrackRow
         index={index}
         title={item.name}
@@ -33,7 +34,7 @@ export default memo(({ item, index, activeIndex, onPress, onShowMenu, onLongPres
         selected={selectedList.includes(item)}
         onPress={() => { onPress(item, index) }}
         onLongPress={() => { onLongPress(item, index) }}
-        onMore={(position) => { onShowMenu(item, index, position) }}
+        onMore={() => { onShowMenu(item, index) }}
       />
     </View>
   )

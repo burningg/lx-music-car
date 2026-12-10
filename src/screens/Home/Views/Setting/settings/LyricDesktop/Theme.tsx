@@ -6,7 +6,7 @@ import { useI18n } from '@/lang'
 import { useSettingValue } from '@/store/setting/hook'
 import { useTheme } from '@/store/theme/hook'
 import { px } from '@/utils/pixelRatio'
-import Row from '../../components/Row'
+import { SettingRow } from '@/components/car'
 
 const themes = [
   ['#08e664', 'rgba(0,0,0,0.6)'],
@@ -61,7 +61,7 @@ export default memo(() => {
   }
 
   return (
-    <Row
+    <SettingRow
       title={t('setting_lyric_desktop_theme')}
       right={
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: px(10) }}>

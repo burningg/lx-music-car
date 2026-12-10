@@ -9,10 +9,8 @@ const errorMessages: Record<string, keyof Message> = {
   E_PERMISSION: 'speech_recognition_permission',
   E_NO_MATCH: 'speech_recognition_no_match',
   E_TIMEOUT: 'speech_recognition_no_match',
-  E_NETWORK: 'speech_recognition_network',
   E_BUSY: 'speech_recognition_busy',
   E_AUDIO: 'speech_recognition_audio',
-  E_LANGUAGE: 'speech_recognition_language',
   E_MODEL: 'speech_recognition_model_error',
 }
 
@@ -115,8 +113,7 @@ export default (onResult: (text: string) => void) => {
       cleanup = await prepare?.(() => id == session.current)
       if (id != session.current || AppState.currentState != 'active') return
       nativeStarted.current = true
-      const language = global.i18n?.locale == 'en_us' ? 'en-US' : global.i18n?.locale == 'zh_tw' ? 'zh-TW' : 'zh-CN'
-      const text = (await startSpeechRecognition(language)).trim()
+      const text = (await startSpeechRecognition()).trim()
       if (id != session.current) return
       if (text) onResult(text)
       else toast(t('speech_recognition_no_match'), 'long')

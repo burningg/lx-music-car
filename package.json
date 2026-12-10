@@ -8,12 +8,12 @@
     "android": "react-native run-android --mode standalone --no-packager --active-arch-only",
     "dev": "react-native run-android --active-arch-only",
     "debug:android": "bash scripts/android-debug.sh",
-    "ios": "react-native run-ios",
     "start": "react-native start",
     "sc": "react-native start --reset-cache",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx --fix",
-    "test": "node --import ./test/support/register.mjs --test \"test/*.test.mjs\"",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --import ./test/support/register.mjs --test \"test/*.test.mjs\" \"test/*.test.cjs\"",
     "test:live": "node --import ./test/support/register.mjs --test \"test/live/*.test.mjs\"",
     "rd": "react-devtools",
     "menu": "adb shell input keyevent 82",
@@ -29,7 +29,7 @@
     "publish": "node publish"
   },
   "engines": {
-    "node": ">= 18",
+    "node": ">= 22",
     "npm": ">= 8.5.2"
   },
   "repository": {
@@ -53,7 +53,6 @@
     "@craftzdog/react-native-buffer": "^6.1.2",
     "@react-native-async-storage/async-storage": "~2.1.2",
     "@react-native-clipboard/clipboard": "^1.14.3",
-    "@react-native-community/slider": "^4.5.7",
     "he": "^1.2.0",
     "iconv-lite": "^0.7.3",
     "lrc-file-parser": "^2.4.2",
@@ -94,6 +93,7 @@
     "eslint-config-standard-with-typescript": "^43.0.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
+    "react-shallow-renderer": "^16.15.0",
     "typescript": "^5.9.3"
   },
   "overrides": {

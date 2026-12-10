@@ -5,9 +5,13 @@ import listState from '@/store/list/state'
 import commonState from '@/store/common/state'
 import { state as userApiState } from '@/store/userApi'
 import { getDislikeListRules, getUserApiScript, getUserTheme } from '@/utils/data'
-import { APP_BACKUP_TYPE, APP_BACKUP_VERSION, parseAppBackup } from './format'
+import { APP_BACKUP_TYPE, APP_BACKUP_VERSION, type AppBackup } from './format'
 
-export const createAppBackup = async({ includeAssistantApiKey = false }: { includeAssistantApiKey?: boolean } = {}) => {
+/**
+ * 导出时不做导入校验：本机现有数据即使有个别不规范的条目（老版本、同步来的歌曲）也要能完整导出，
+ * 由导入端决定跳过哪些。
+ */
+export const createAppBackup = async({ includeAssistantApiKey = false }: { includeAssistantApiKey?: boolean } = {}): Promise<AppBackup> => {
   // Settings may still be waiting for a throttled disk write. Snapshot live values.
   const setting = { ...settingState.setting }
   // API Key 是个人凭据，只有用户在导出时明确同意才写入备份文件
@@ -23,11 +27,11 @@ export const createAppBackup = async({ includeAssistantApiKey = false }: { inclu
     getUserTheme(),
     getDislikeListRules(),
   ])
-  return parseAppBackup(JSON.parse(JSON.stringify({
+  return {
     type: APP_BACKUP_TYPE,
     version: APP_BACKUP_VERSION,
     appVersion: version,
     createdAt: new Date().toISOString(),
     data: { setting, fontSize, themes, userApis, lists: { defaultList, loveList, userList: userLists }, dislikeRules },
-  })))
+  }
 }

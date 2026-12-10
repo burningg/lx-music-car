@@ -52,7 +52,7 @@ public final class VoiceKeyServiceRestore {
     return bound;
   }
 
-  public static boolean isWanted(Context context) {
+  private static boolean isWanted(Context context) {
     return prefs(context).getBoolean(KEY_WANTED, false);
   }
 

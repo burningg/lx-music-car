@@ -1,11 +1,10 @@
-"""从用户提供的原图生成 Android / iOS App 图标。
+"""从用户提供的原图生成 Android App 图标。
 
 用法（任意目录）：python3 scripts/generate-app-icons.py
 依赖：Pillow（python3 -m pip install Pillow）
 原图：design/app-icon/source.png；保留原文件，仅在导出时裁掉外围黑色留白。
 """
 
-import json
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
@@ -13,7 +12,6 @@ from PIL import Image, ImageChops, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'design/app-icon/source.png'
 ANDROID_RES = ROOT / 'android/app/src/main/res'
-IOS_ICONS = ROOT / 'ios/LxMusicMobile/Images.xcassets/AppIcon.appiconset'
 # 原图为 1254 × 1254；裁切框包住圆角方形图标，保留边缘高光。
 ARTWORK_BOUNDS = (145, 137, 1109, 1101)
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
@@ -67,25 +65,10 @@ def generate_android(square, rounded):
         foreground.save(folder / 'ic_launcher_foreground.png', optimize=True)
 
 
-def generate_ios(square):
-    contents_path = IOS_ICONS / 'Contents.json'
-    contents = json.loads(contents_path.read_text(encoding='utf-8'))
-    for entry in contents['images']:
-        points = float(entry['size'].split('x')[0])
-        scale = float(entry['scale'].removesuffix('x'))
-        size = round(points * scale)
-        filename = f'AppIcon-{size}.png'
-        entry['filename'] = filename
-        # 使用不含 alpha 通道的 RGB 图像，圆角由 iOS 处理。
-        save_resized(square, size, IOS_ICONS / filename)
-    contents_path.write_text(json.dumps(contents, indent=2) + '\n', encoding='utf-8')
-
-
 def main():
     square, rounded = load_artwork()
     generate_android(square, rounded)
-    generate_ios(square)
-    print('Generated Android launcher/adaptive icons and iOS AppIcon assets.')
+    print('Generated Android launcher/adaptive icons.')
 
 
 if __name__ == '__main__':

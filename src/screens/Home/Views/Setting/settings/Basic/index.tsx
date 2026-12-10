@@ -10,7 +10,6 @@ import ShareType from './ShareType'
 import IsStartupAutoPlay from './IsStartupAutoPlay'
 import IsStartupPushPlayDetailScreen from './IsStartupPushPlayDetailScreen'
 import IsAutoHidePlayBar from './IsAutoHidePlayBar'
-import IsHomePageScroll from './IsHomePageScroll'
 import IsAllowProgressBarSeek from './IsAllowProgressBarSeek'
 import IsUseSystemFileSelector from './IsUseSystemFileSelector'
 import IsAlwaysKeepStatusbarHeight from './IsAlwaysKeepStatusbarHeight'
@@ -39,7 +38,6 @@ export default memo(() => {
         <IsShowExitBtn />
         <IsAutoHidePlayBar />
         <IsAllowProgressBarSeek />
-        <IsHomePageScroll />
         <DrawerLayoutPosition />
       </Group>
       <Group title={t('car_setting_group_startup')}>

@@ -11,8 +11,8 @@ import useSpeechRecognition from './useSpeechRecognition'
 export interface SpeechRecognitionModalProps {
   onResult: (text: string) => void
   onRecognizingChange?: (isRecognizing: boolean) => void
-  prompt?: string
-  hint?: string
+  prompt: string
+  hint: string
   contentInsetLeft?: number
 }
 
@@ -80,8 +80,8 @@ export default forwardRef<SpeechRecognitionModalType, SpeechRecognitionModalProp
           </View>
           <View style={{ flexGrow: 1, minHeight: px(192), justifyContent: 'center', gap: px(14) }}>
             {/* 离线引擎只返回最终结果，不把设计稿示例文字冒充为实时转写。 */}
-            <CarText size={38} weight="500" lineHeight={1.35}>{prompt ?? t('speech_recognition_listening')}</CarText>
-            <CarText size={20} lineHeight={1.4} color={theme['text-2']}>{hint ?? t('speech_recognition_hint')}</CarText>
+            <CarText size={38} weight="500" lineHeight={1.35}>{prompt}</CarText>
+            <CarText size={20} lineHeight={1.4} color={theme['text-2']}>{hint}</CarText>
           </View>
           <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { borderRadius: px(24), borderWidth: px(1), borderColor: theme.hairline }]} />
         </View>

@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState, forwardRef, useImperativeHandle } from 'react'
 import { FlatList, type FlatListProps, RefreshControl, View } from 'react-native'
 
-// import { useMusicList } from '@/store/list/hook'
 import CommentFloor from './CommentFloor'
 import { createStyle } from '@/utils/tools'
 import { useTheme } from '@/store/theme/hook'
@@ -27,13 +26,10 @@ const List = forwardRef<ListType, ListProps>(({
   onRefresh,
   onLoadMore,
 }, ref) => {
-  // const t = useI18n()
   const theme = useTheme()
   const flatListRef = useRef<FlatList>(null)
   const [currentList, setList] = useState<Comment[]>([])
   const [status, setStatus] = useState<Status>('idle')
-  // const currentListIdRef = useRef('')
-  // console.log('render comment list')
 
   useImperativeHandle(ref, () => ({
     setList(list) {
@@ -59,7 +55,6 @@ const List = forwardRef<ListType, ListProps>(({
   const refreshControl = useMemo(() => (
     <RefreshControl
       colors={[theme.accent]}
-      // progressBackgroundColor={theme.primary}
       refreshing={status == 'refreshing'}
       onRefresh={onRefresh} />
   ), [status, onRefresh, theme])
@@ -89,15 +84,9 @@ const List = forwardRef<ListType, ListProps>(({
       style={styles.list}
       data={currentList}
       onEndReachedThreshold={0.5}
-      // maxToRenderPerBatch={4}
-      // updateCellsBatchingPeriod={80}
-      // windowSize={8}
       removeClippedSubviews={false}
-      // initialNumToRender={12}
       renderItem={renderItem}
       keyExtractor={getkey}
-      // onRefresh={onRefresh}
-      // refreshing={refreshing}
       onEndReached={handleLoadMore}
       refreshControl={refreshControl}
       ListFooterComponent={footerComponent}
@@ -128,9 +117,6 @@ const Footer = ({ label, onLoadMore }: {
 }
 
 const styles = createStyle({
-  container: {
-    flex: 1,
-  },
   list: {
     flexGrow: 1,
     flexShrink: 1,

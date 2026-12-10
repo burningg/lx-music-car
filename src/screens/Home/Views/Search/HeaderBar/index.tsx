@@ -11,8 +11,11 @@ import { px } from '@/utils/pixelRatio'
 import { useTheme } from '@/store/theme/hook'
 import SpeechRecognitionModal, { type SpeechRecognitionModalType } from '@/components/SpeechRecognitionModal'
 import useWindowSize from '@/utils/hooks/useWindowSize'
-import prepareVoiceSearch from './prepareVoiceSearch'
-import useVoiceKey from './useVoiceKey'
+import { pauseForVoice } from '@/core/player/voicePause'
+import useVoiceKey from '@/utils/hooks/useVoiceKey'
+import { isAssistantReady } from '@/core/assistant/client'
+import { COMPONENT_IDS } from '@/config/constant'
+import commonState from '@/store/common/state'
 import { type Source as MusicSource } from '@/store/search/music/state'
 import { type Source as SonglistSource } from '@/store/search/songlist/state'
 
@@ -20,6 +23,9 @@ type Sources = Readonly<Array<MusicSource | SonglistSource>>
 type SourceSelectorProps = _SourceSelectorProps<Sources>
 type SourceSelectorType = _SourceSelectorType<Sources>
 
+const isSearchOnTop = () => !isAssistantReady() &&
+  commonState.navActiveId == 'nav_search' && !!commonState.componentIds[COMPONENT_IDS.home] &&
+  Object.keys(commonState.componentIds).length == 1
 export interface HeaderBarProps {
   onSearchInputLayout?: SearchInputProps['onLayout']
   onSourceChange: SourceSelectorProps['onSourceChange']
@@ -68,9 +74,10 @@ export default forwardRef<HeaderBarType, HeaderBarProps>(({ onSourceChange, onTi
     searchInputRef.current?.blur()
     Keyboard.dismiss()
     onHideTipList()
-    void speechRecognitionRef.current?.start(prepareVoiceSearch)
+    void speechRecognitionRef.current?.start(pauseForVoice)
   }
-  useVoiceKey(startVoice)
+  // 只在搜索页位于最上层时响应语音键；助手可用时语音键交给 AssistantHost
+  useVoiceKey(isSearchOnTop, startVoice)
 
   const handleVoice = () => {
     if (isRecognizing) cancelVoice()

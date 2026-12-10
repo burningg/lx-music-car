@@ -10,7 +10,7 @@ import { playListById, playNext } from '@/core/player/player'
 import { addTempPlayList, removeTempPlayList } from '@/core/player/tempPlayList'
 import { px } from '@/utils/pixelRatio'
 
-interface QueueItem { musicInfo: LX.Player.PlayMusic, listId: string, tempIndex?: number }
+interface QueueItem { musicInfo: LX.Player.PlayMusic, listId: string | null, tempIndex?: number }
 
 /** 展示播放器真实列表（含优先播放项），不复用“添加到歌单”弹窗冒充队列。 */
 export default ({ onClose }: { onClose: () => void }) => {

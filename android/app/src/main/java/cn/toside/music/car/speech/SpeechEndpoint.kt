@@ -21,12 +21,12 @@ import kotlin.math.sqrt
  */
 internal class SpeechEndpoint {
     private companion object {
-        const val SAMPLE_RATE = 16000
+        const val SAMPLE_RATE = OfflineSttEngine.SAMPLE_RATE
         const val FRAME = 320 // 20 ms; independent of AudioRecord read sizes.
         const val MIN_SPEECH = 1920 // Consecutive voiced audio; rejects clicks and road bumps (<120 ms).
         const val END_SILENCE = 19200 // 1.2 s after the last sustained speech.
         const val NO_SPEECH = 96000 // 6 s without any speech.
-        const val MAX_SAMPLES = 320000 // 20 s hard limit.
+        const val MAX_SAMPLES = OfflineSttEngine.MAX_SAMPLES
         const val ABSOLUTE_FLOOR = 0.004
         const val SNR = 3.0 // ~9.5 dB above the noise floor.
         const val SPEECH_RATIO = 0.25 // ~12 dB below the average voiced speech level.

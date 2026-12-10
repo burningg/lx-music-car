@@ -1,10 +1,9 @@
 import { memo, useState } from 'react'
 import { View } from 'react-native'
 import { useTheme } from '@/store/theme/hook'
-import { CarText, IconButton } from '@/components/car'
+import { CarText, SettingRow } from '@/components/car'
+import SliderControl from '@/components/car/SliderControl'
 import { px } from '@/utils/pixelRatio'
-import Slider from './Slider'
-import Row from './Row'
 
 export interface SliderItemProps {
   title: string
@@ -20,59 +19,41 @@ export interface SliderItemProps {
   onChange: (value: number) => Promise<unknown> | undefined
 }
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
-
 // 设计稿 Player Settings / Slider：64 触控的 −/+ 按钮夹着滑轨，当前值显示在标题下方
 export default memo(({ title, value, min, max, step, buttonStep = step, format = String, onChange }: SliderItemProps) => {
   const theme = useTheme()
-  const [draft, setDraft] = useState<number | null>(null)
-  const current = draft ?? value
+  const [dragging, setDragging] = useState<number | null>(null)
+  const [pending, setPending] = useState<number | null>(null)
+  const current = dragging ?? pending ?? value
 
   const commit = (next: number) => {
-    next = clamp(next, min, max)
     if (next == value) {
-      setDraft(null)
+      setPending(null)
       return
     }
-    setDraft(next)
+    setPending(next)
     void Promise.resolve(onChange(next)).finally(() => {
-      setDraft(null)
+      setPending(null)
     })
   }
 
   return (
-    <Row
+    <SettingRow
       title={title}
       desc={<CarText size={17} weight="600" num color={theme.accent}>{format(current)}</CarText>}
       right={
-        <View style={{ width: px(600), flexDirection: 'row', alignItems: 'center', gap: px(16) }}>
-          <IconButton
-            icon="lucide-minus"
-            iconSize={24}
-            size={64}
-            radius={16}
-            color={theme['text-2']}
-            background={theme.glass}
-            disabled={current <= min}
-            onPress={() => { commit(current - buttonStep) }}
-          />
-          <Slider
-            minimumValue={min}
-            maximumValue={max}
+        <View style={{ width: px(600), flexDirection: 'row', alignItems: 'center' }}>
+          <SliderControl
+            label={title}
+            value={pending ?? value}
+            min={min}
+            max={max}
             step={step}
-            value={value}
-            onValueChange={setDraft}
-            onSlidingComplete={commit}
-          />
-          <IconButton
-            icon="lucide-plus"
-            iconSize={24}
-            size={64}
-            radius={16}
-            color={theme['text-2']}
-            background={theme.glass}
-            disabled={current >= max}
-            onPress={() => { commit(current + buttonStep) }}
+            buttonStep={buttonStep}
+            buttonRadius={16}
+            formatValue={format}
+            onDraft={setDragging}
+            onComplete={commit}
           />
         </View>
       }

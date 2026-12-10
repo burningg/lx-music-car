@@ -32,8 +32,7 @@ const writeAtomic = async(path: string, data: unknown) => {
   }
 }
 
-export const stageAppRestore = async(value: unknown) => {
-  const backup = parseAppBackup(value)
+export const stageAppRestore = async(backup: AppBackup) => {
   if (await existsFile(pendingPath) || await existsFile(rollbackPath)) throw new Error('A restore is already pending. Please restart the app.')
   // Only stage here. Applying while the player/sync/settings writers are running
   // would allow old in-memory data to overwrite the restored configuration.
@@ -96,7 +95,7 @@ export const applyPendingAppRestore = async() => {
   if (!await existsFile(pendingPath)) return
   let backup: AppBackup
   try {
-    backup = parseAppBackup(JSON.parse(await readFile(pendingPath)))
+    backup = parseAppBackup(JSON.parse(await readFile(pendingPath))).backup
   } catch (err) {
     if (!(err instanceof BackupFormatError) && !(err instanceof SyntaxError)) throw err
     // No journal means no data has been changed yet. A damaged staged file must

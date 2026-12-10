@@ -12,10 +12,6 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 ### 优化
 - 语音识别的断句检测过滤发动机、路面的低频噪声，并忽略说话结束后车内的颠簸、风噪等阵发噪声，减少话说完后迟迟不结束的情况。
 
-## [1.1.3](https://github.com/burningg/lx-music-car/compare/v1.1.3...v1.1.3) - 2026-12-08
-
-### 优化
-- 语音识别的断句检测过滤发动机、路面的低频噪声，并忽略说话结束后车内的颠簸、风噪等阵发噪声，减少话说完后迟迟不结束的情况。
 ## [1.1.3](https://github.com/burningg/lx-music-car/compare/v1.1.2...v1.1.3) - 2026-12-08
 
 

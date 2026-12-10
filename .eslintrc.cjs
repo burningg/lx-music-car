@@ -79,5 +79,9 @@ module.exports = {
     'node_modules',
     '*.min.js',
     '*Test.ts',
+    // Gradle/Cargo build output and downloaded native toolchains
+    'android/**/build',
+    'android/.stt',
+    'android/offline-stt/target',
   ],
 }

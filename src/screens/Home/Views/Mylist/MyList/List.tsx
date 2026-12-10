@@ -1,4 +1,4 @@
-import { memo, useRef } from 'react'
+import { memo } from 'react'
 import { FlatList, TouchableOpacity, View, type FlatListProps } from 'react-native'
 
 import { useActiveListId, useListFetching, useMyList } from '@/store/list/hook'
@@ -10,11 +10,9 @@ import { getListMusicSync } from '@/utils/listManage'
 import { setActiveList } from '@/core/list'
 import { LIST_IDS } from '@/config/constant'
 import Loading from '@/components/common/Loading'
-import { type Position } from './ListMenu'
 
 type FlatListType = FlatListProps<LX.List.MyListInfo>
 
-const ITEM_HEIGHT = px(104)
 
 const getListIcon = (id: string) => {
   switch (id) {
@@ -79,9 +77,8 @@ const ListRow = memo(({ item, active, onPress, onMore }: {
 })
 
 export default ({ onShowMenu }: {
-  onShowMenu: (info: { listInfo: LX.List.MyListInfo, index: number }, position?: Position) => void
+  onShowMenu: (info: { listInfo: LX.List.MyListInfo, index: number }) => void
 }) => {
-  const flatListRef = useRef<FlatList>(null)
   const allList = useMyList()
   const activeListId = useActiveListId()
 
@@ -100,12 +97,12 @@ export default ({ onShowMenu }: {
   )
   const getkey: FlatListType['keyExtractor'] = item => item.id
   const getItemLayout: FlatListType['getItemLayout'] = (data, index) => {
-    return { length: ITEM_HEIGHT, offset: ITEM_HEIGHT * index, index }
+    const height = px(104)
+    return { length: height, offset: height * index, index }
   }
 
   return (
     <FlatList
-      ref={flatListRef}
       style={{ flexGrow: 0, flexShrink: 1 }}
       contentContainerStyle={{ gap: px(12), paddingBottom: px(40) }}
       data={allList}

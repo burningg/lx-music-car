@@ -1,4 +1,4 @@
-use lx_offline_stt::{load_model, recognize, MAX_SAMPLES};
+use lx_offline_stt::{recognize, Model, MAX_SAMPLES};
 use std::{path::PathBuf, sync::atomic::AtomicBool, time::Instant};
 
 // Explicit opt-in: normal unit tests remain small and never download a model.
@@ -8,7 +8,7 @@ use std::{path::PathBuf, sync::atomic::AtomicBool, time::Instant};
 #[ignore = "requires the pinned local model and WAV fixtures"]
 fn real_model_offline_recognition() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.stt/offline-stt");
-    let model = load_model(&root.join("assets/stt/offline-stt")).unwrap();
+    let model = Model::load(&root.join("assets/stt/offline-stt")).unwrap();
     let mut wav = hound::WavReader::open(root.join("test-assets/stt/0.wav")).unwrap();
     assert_eq!(wav.spec().sample_rate, 16000);
     assert_eq!(wav.spec().channels, 1);

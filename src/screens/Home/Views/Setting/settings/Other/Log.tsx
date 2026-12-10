@@ -4,13 +4,13 @@ import { getLogs, clearLogs } from '@/utils/log'
 // import { gzip, ungzip } from 'pako'
 
 import Group from '../../components/Group'
-import Row from '../../components/Row'
 import Button from '../../components/Button'
 import { toast } from '@/utils/tools'
 import ConfirmAlert, { type ConfirmAlertType } from '@/components/common/ConfirmAlert'
 import CheckBoxItem from '../../components/CheckBoxItem'
 import { useI18n } from '@/lang'
 import Text from '@/components/common/Text'
+import { SettingRow } from '@/components/car'
 
 export default memo(() => {
   const t = useI18n()
@@ -65,7 +65,7 @@ export default memo(() => {
       <Group title={t('car_setting_group_log')}>
         <CheckBoxItem check={isEnableSyncErrorLog} label={t('setting_other_log_sync_log')} onChange={handleSetEnableSyncErrorLog} />
         <CheckBoxItem check={isEnableUserApiLog} label={t('setting_other_log_user_api_log')} onChange={handleSetEnableUserApiLog} />
-        <Row
+        <SettingRow
           title={t('car_setting_log_view')}
           desc={t('car_setting_log_view_desc')}
           right={<Button onPress={openLogModal}>{t('setting_other_log_btn_show')}</Button>}

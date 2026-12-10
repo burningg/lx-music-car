@@ -7,12 +7,11 @@ import useTrackCover from './useTrackCover'
 
 /** 行高 + 行间距，供 getItemLayout 使用 */
 export const getItemHeight = (size: TrackRowProps['size'] = 'default') => px((size == 'large' ? TRACK_ROW_LARGE_HEIGHT : TRACK_ROW_HEIGHT) + TRACK_ROW_GAP)
-export const ITEM_HEIGHT = getItemHeight()
 
 const useQualityTag = (musicInfo: LX.Music.MusicInfoOnline) => {
   const t = useI18n()
   if (musicInfo.meta._qualitys.flac24bit) return t('quality_lossless_24bit')
-  if (musicInfo.meta._qualitys.flac || musicInfo.meta._qualitys.ape) return t('quality_lossless')
+  if (musicInfo.meta._qualitys.flac ?? musicInfo.meta._qualitys.ape) return t('quality_lossless')
   if (musicInfo.meta._qualitys['320k']) return t('quality_high_quality')
   return undefined
 }
@@ -24,7 +23,7 @@ export default memo(({ trackRowSize = 'default', item, index, showSource, onPres
   showSource?: boolean
   onPress: (item: LX.Music.MusicInfoOnline, index: number) => void
   onLongPress: (item: LX.Music.MusicInfoOnline, index: number) => void
-  onShowMenu: (item: LX.Music.MusicInfoOnline, index: number, position: { x: number, y: number, w: number, h: number }) => void
+  onShowMenu: (item: LX.Music.MusicInfoOnline, index: number) => void
   selectedList: LX.Music.MusicInfoOnline[]
   isMultiSelectMode: boolean
   playingId: string | null
@@ -52,7 +51,7 @@ export default memo(({ trackRowSize = 'default', item, index, showSource, onPres
         selected={selectedList.includes(item)}
         onPress={() => { onPress(item, index) }}
         onLongPress={() => { onLongPress(item, index) }}
-        onMore={(position) => { onShowMenu(item, index, position) }}
+        onMore={() => { onShowMenu(item, index) }}
       />
     </View>
   )

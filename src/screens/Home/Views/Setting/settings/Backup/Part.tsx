@@ -1,17 +1,17 @@
 import { memo, useRef } from 'react'
 import Group from '../../components/Group'
-import Row from '../../components/Row'
 import Button from '../../components/Button'
 import ButtonGroup from '../../components/ButtonGroup'
 import { useI18n } from '@/lang'
 import ListImportExport, { type ListImportExportType } from './ListImportExport'
+import { SettingRow } from '@/components/car'
 
 export default memo(() => {
   const t = useI18n()
   const listImportExportRef = useRef<ListImportExportType>(null)
   return (
     <Group title={t('car_setting_group_list_backup')}>
-      <Row
+      <SettingRow
         title={t('car_setting_backup_list_title')}
         desc={t('car_setting_backup_list_desc')}
         right={

@@ -2,10 +2,9 @@ import { memo } from 'react'
 import { View } from 'react-native'
 import { type CheckBoxProps } from '@/components/common/CheckBox'
 import { useTheme } from '@/store/theme/hook'
-import { IconButton, Toggle } from '@/components/car'
+import { IconButton, Toggle, SettingRow } from '@/components/car'
 import { tipDialog } from '@/utils/tools'
 import { px } from '@/utils/pixelRatio'
-import Row from './Row'
 
 export interface CheckBoxItemProps extends CheckBoxProps {
   /** 标题下方的简短说明；较长的说明放 helpDesc，点信息按钮查看 */
@@ -21,7 +20,7 @@ export default memo(({ check, label, desc, onChange, disabled, helpTitle, helpDe
   }
 
   return (
-    <Row
+    <SettingRow
       title={label ?? ''}
       desc={desc}
       disabled={disabled}

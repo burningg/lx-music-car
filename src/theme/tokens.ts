@@ -26,10 +26,6 @@ const NOCTURNE = {
   'badge-stroke': 'rgba(255, 255, 255, 0.25)',
   'shadow-strong': 'rgba(0, 0, 0, 0.6)',
   'shadow-soft': 'rgba(0, 0, 0, 0.4)',
-  'shade-0': 'rgba(8, 8, 10, 0.2)',
-  'shade-1': 'rgba(8, 8, 10, 0.8)',
-  'shade-2': 'rgba(8, 8, 10, 0.95)',
-  'bg-clear': 'rgba(8, 8, 10, 0)',
 } as const
 
 export type DesignTokenKey = keyof typeof NOCTURNE
@@ -60,10 +56,6 @@ const DAYLIGHT: DesignTokens = {
   'badge-stroke': 'rgba(26, 22, 18, 0.2)',
   'shadow-strong': 'rgba(90, 58, 32, 0.15)',
   'shadow-soft': 'rgba(90, 58, 32, 0.1)',
-  'shade-0': 'rgba(245, 243, 239, 0.1)',
-  'shade-1': 'rgba(245, 243, 239, 0.6)',
-  'shade-2': 'rgba(245, 243, 239, 0.95)',
-  'bg-clear': 'rgba(245, 243, 239, 0)',
 }
 
 export const NOCTURNE_TOKENS: DesignTokens = NOCTURNE

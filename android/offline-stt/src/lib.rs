@@ -11,7 +11,6 @@ mod xnet;
 
 use anyhow::{bail, Result};
 pub use model::Model;
-use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 pub const SAMPLE_RATE: usize = 16000;
 pub const MAX_SAMPLES: usize = SAMPLE_RATE * 20;
@@ -43,10 +42,6 @@ pub fn recognize(model: &Model, pcm: &[i16], cancelled: &AtomicBool) -> Result<S
         .trim()
         .trim_matches(|c: char| c.is_whitespace() || "，。？！、,.?!".contains(c))
         .to_owned())
-}
-
-pub fn load_model(dir: &Path) -> Result<Model> {
-    Model::load(dir)
 }
 
 #[cfg(test)]

@@ -1,22 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import listState from '@/store/list/state'
 import playerState from '@/store/player/state'
-import ListMenu, { type ListMenuType, type Position, type SelectInfo } from './ListMenu'
+import ListMenu, { type ListMenuType, type SelectInfo } from './ListMenu'
 import { clearMusicUrl, handleDislikeMusic, handlePlay, handlePlayLater, handleRemove, handleShare, handleShowMusicSourceDetail, handleUpdateMusicInfo, handleUpdateMusicPosition } from './listAction'
 import List, { type ListType } from './List'
 import ListMusicAdd, { type MusicAddModalType as ListMusicAddType } from '@/components/MusicAddModal'
 import ListMusicMultiAdd, { type MusicMultiAddModalType as ListAddMultiType } from '@/components/MusicMultiAddModal'
 import { createStyle } from '@/utils/tools'
 import { type LayoutChangeEvent, View } from 'react-native'
-import MultipleModeBar, { type SelectMode, type MultipleModeBarType } from './MultipleModeBar'
 import ListSearchBar, { type ListSearchBarType } from './ListSearchBar'
 import ListMusicSearch, { type ListMusicSearchType } from './ListMusicSearch'
 import MusicPositionModal, { type MusicPositionModalType } from './MusicPositionModal'
 import MetadataEditModal, { type MetadataEditType, type MetadataEditProps } from '@/components/MetadataEditModal'
 import MusicToggleModal, { type MusicToggleModalType } from './MusicToggleModal'
 import ListHeader from './ListHeader'
-import { ListFade } from '@/components/car'
+import { ListFade, MultiSelectBar, type MultiSelectBarAction, type MultiSelectBarType, type SelectMode } from '@/components/car'
+import { useI18n } from '@/lang'
 import { px } from '@/utils/pixelRatio'
 
 export interface MusicListProps {
@@ -29,7 +29,7 @@ export interface MusicListProps {
 export default ({ onShowListMenu, onShowSort }: MusicListProps) => {
   const listMusicSearchRef = useRef<ListMusicSearchType>(null)
   const listRef = useRef<ListType>(null)
-  const multipleModeBarRef = useRef<MultipleModeBarType>(null)
+  const multipleModeBarRef = useRef<MultiSelectBarType>(null)
   const listSearchBarRef = useRef<ListSearchBarType>(null)
   const listMusicAddRef = useRef<ListMusicAddType>(null)
   const listMusicMultiAddRef = useRef<ListAddMultiType>(null)
@@ -45,7 +45,7 @@ export default ({ onShowListMenu, onShowSort }: MusicListProps) => {
 
   // 离开页面时复位多选状态，避免迷你播放条一直隐藏
   useEffect(() => () => {
-    global.app_event.myListMultiSelectChanged(false)
+    global.app_event.listMultiSelectChanged(false)
   }, [])
 
   const hancelMultiSelect = useCallback(() => {
@@ -54,7 +54,7 @@ export default ({ onShowListMenu, onShowSort }: MusicListProps) => {
     }
     isShowMultipleModeBar.current = true
     setMultiSelect(true)
-    global.app_event.myListMultiSelectChanged(true)
+    global.app_event.listMultiSelectChanged(true)
     multipleModeBarRef.current?.show()
     listRef.current?.setIsMultiSelectMode(true)
   }, [])
@@ -66,7 +66,7 @@ export default ({ onShowListMenu, onShowSort }: MusicListProps) => {
     listRef.current?.setIsMultiSelectMode(false)
     isShowMultipleModeBar.current = false
     setMultiSelect(false)
-    global.app_event.myListMultiSelectChanged(false)
+    global.app_event.listMultiSelectChanged(false)
   }, [])
   const hancelSwitchSelectMode = useCallback((mode: SelectMode) => {
     multipleModeBarRef.current?.setSwitchMode(mode)
@@ -101,15 +101,22 @@ export default ({ onShowListMenu, onShowSort }: MusicListProps) => {
     if (!selected.length) return
     handleRemove(listState.activeListId, selected[0], selected, hancelExitSelect)
   }, [getSelectedList, hancelExitSelect])
+  const t = useI18n()
+  const bulkActions = useMemo<MultiSelectBarAction[]>(() => [
+    { icon: 'lucide-list-start', label: t('play_later'), onPress: handleBulkPlayLater },
+    { icon: 'lucide-folder-plus', label: t('add_to'), onPress: handleBulkAdd },
+    { icon: 'lucide-folder-input', label: t('move_to'), onPress: handleBulkMove },
+    { icon: 'lucide-trash-2', label: t('list_remove'), onPress: handleBulkRemove, danger: true },
+  ], [t, handleBulkPlayLater, handleBulkAdd, handleBulkMove, handleBulkRemove])
 
-  const showMenu = useCallback((musicInfo: LX.Music.MusicInfo, index: number, position: Position) => {
+  const showMenu = useCallback((musicInfo: LX.Music.MusicInfo, index: number) => {
     listMenuRef.current?.show({
       musicInfo,
       index,
       listId: listState.activeListId,
       single: false,
       selectedList: getSelectedList(),
-    }, position)
+    })
   }, [getSelectedList])
   const handleShowSearch = useCallback(() => {
     isShowSearchBarModeBar.current = true
@@ -190,15 +197,13 @@ export default ({ onShowListMenu, onShowSort }: MusicListProps) => {
         />
       </View>
       <ListFade height={152} />
-      <MultipleModeBar
+      <MultiSelectBar
         ref={multipleModeBarRef}
         onSwitchMode={hancelSwitchSelectMode}
         onSelectAll={isAll => listRef.current?.selectAll(isAll)}
-        onExitSelectMode={hancelExitSelect}
-        onPlayLater={handleBulkPlayLater}
-        onAdd={handleBulkAdd}
-        onMove={handleBulkMove}
-        onRemove={handleBulkRemove}
+        actions={bulkActions}
+        // 我的音乐沿用设计稿固定宽度 1200 居中
+        style={{ left: undefined, right: undefined, alignSelf: 'center', width: px(1200) }}
       />
       <ListMusicAdd ref={listMusicAddRef} onAdded={hancelExitSelect} />
       <ListMusicMultiAdd ref={listMusicMultiAddRef} onAdded={hancelExitSelect} />

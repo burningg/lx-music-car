@@ -1,31 +1,22 @@
 import { useMemo, useRef, useState, forwardRef, useImperativeHandle } from 'react'
 import { FlatList, type FlatListProps, RefreshControl, View, StyleSheet } from 'react-native'
 
-// import { useMusicList } from '@/store/list/hook'
 import ListItem, { getItemHeight } from './ListItem'
-import { type RowInfoType } from '@/utils/tools'
-import type { Position } from './ListMenu'
-import type { SelectMode } from './MultipleModeBar'
 import { useTheme } from '@/store/theme/hook'
 import settingState from '@/store/setting/state'
-import { MULTI_SELECT_BAR_HEIGHT } from './MultipleModeBar'
 import { useI18n } from '@/lang'
 import { CarText } from '@/components/car'
 import { px } from '@/utils/pixelRatio'
 import { handlePlay } from './listAction'
 import { useSettingValue } from '@/store/setting/hook'
 import { usePlayerMusicInfo } from '@/store/player/hook'
-import { type TrackRowProps } from '@/components/car'
+import { type SelectMode, type TrackRowProps } from '@/components/car'
 
 type FlatListType = FlatListProps<LX.Music.MusicInfoOnline>
 
-export type {
-  RowInfoType,
-}
-
 export interface ListProps {
   trackRowSize?: TrackRowProps['size']
-  onShowMenu: (musicInfo: LX.Music.MusicInfoOnline, index: number, position: Position) => void
+  onShowMenu: (musicInfo: LX.Music.MusicInfoOnline, index: number) => void
   onMuiltSelectMode: () => void
   onSelectAll: (isAll: boolean) => void
   onRefresh: () => void
@@ -35,8 +26,6 @@ export interface ListProps {
   playListOnPress?: boolean
   progressViewOffset?: number
   ListHeaderComponent?: FlatListType['ListEmptyComponent']
-  checkHomePagerIdle: boolean
-  rowType?: RowInfoType
   /** 列表底部留白，避免最后几行被迷你播放条挡住 */
   contentInsetBottom?: number
 }
@@ -62,13 +51,10 @@ const List = forwardRef<ListType, ListProps>(({
   playListOnPress,
   progressViewOffset,
   ListHeaderComponent,
-  checkHomePagerIdle,
   contentInsetBottom,
   trackRowSize = 'default',
 }, ref) => {
-  // const t = useI18n()
   const theme = useTheme()
-  const flatListRef = useRef<FlatList>(null)
   const [currentList, setList] = useState<LX.Music.MusicInfoOnline[]>([])
   const [showSource, setShowSource] = useState(false)
   const isMultiSelectModeRef = useRef(false)
@@ -81,8 +67,6 @@ const List = forwardRef<ListType, ListProps>(({
   const isShowAlbumName = useSettingValue('list.isShowAlbumName')
   const isShowInterval = useSettingValue('list.isShowInterval')
   const playingId = usePlayerMusicInfo().id
-  // const currentListIdRef = useRef('')
-  // console.log('render music list')
 
   useImperativeHandle(ref, () => ({
     setList(list, isAppend, showSource) {
@@ -163,14 +147,12 @@ const List = forwardRef<ListType, ListProps>(({
 
   const handlePress = (item: LX.Music.MusicInfoOnline, index: number) => {
     requestAnimationFrame(() => {
-      if (checkHomePagerIdle && !global.lx.homePagerIdle) return
       if (isMultiSelectModeRef.current) {
         handleSelect(item, index)
       } else {
         if ((playListOnPress ?? settingState.setting['list.isClickPlayList']) && onPlayList != null) {
           onPlayList(index)
         } else {
-          // console.log(currentList[index])
           handlePlay(currentList[index])
         }
       }
@@ -214,7 +196,6 @@ const List = forwardRef<ListType, ListProps>(({
   const refreshControl = useMemo(() => (
     <RefreshControl
       colors={[theme.accent]}
-      // progressBackgroundColor={theme.primary}
       refreshing={status == 'refreshing'}
       onRefresh={onRefresh} />
   ), [status, onRefresh, theme])
@@ -236,30 +217,24 @@ const List = forwardRef<ListType, ListProps>(({
         break
     }
     return (
-      <View style={{ width: '100%', paddingBottom: visibleMultiSelect ? MULTI_SELECT_BAR_HEIGHT : 0 }} >
-        <Footer label={label} onLoadMore={onLoadMore} />
-      </View>
+      <Footer label={label} onLoadMore={onLoadMore} />
     )
-  }, [onLoadMore, status, visibleMultiSelect])
+  }, [onLoadMore, status])
 
   return (
     <FlatList
-      ref={flatListRef}
       style={styles.list}
       data={currentList}
       extraData={playingId}
       horizontal={false}
       showsVerticalScrollIndicator={trackRowSize != 'large'}
       maxToRenderPerBatch={4}
-      // updateCellsBatchingPeriod={80}
       windowSize={8}
       removeClippedSubviews={true}
       initialNumToRender={12}
       renderItem={renderItem}
       keyExtractor={getkey}
       getItemLayout={getItemLayout}
-      // onRefresh={onRefresh}
-      // refreshing={refreshing}
       onEndReachedThreshold={0.5}
       onEndReached={handleLoadMore}
       progressViewOffset={progressViewOffset}

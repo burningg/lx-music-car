@@ -1,5 +1,4 @@
 import { memo, useState, useEffect } from 'react'
-import Row from '../../components/Row'
 
 // import { gzip, ungzip } from 'pako'
 
@@ -10,6 +9,7 @@ import { getCacheSize, clearCache } from '@/plugins/player/utils'
 import { sizeFormate } from '@/utils'
 import { useI18n } from '@/lang'
 import { clearMusicUrl } from '@/utils/data'
+import { SettingRow } from '@/components/car'
 
 export default memo(() => {
   const t = useI18n()
@@ -55,7 +55,7 @@ export default memo(() => {
   }, [])
 
   return (
-    <Row
+    <SettingRow
       title={t('car_setting_resource_cache')}
       desc={cacheSize == null ? t('setting_other_cache_getting') : t('setting_other_cache_size') + cacheSize}
       right={<Button disabled={cleaning || cacheSize == null} icon="lucide-trash-2" variant="danger" onPress={handleCleanCache}>{t('car_setting_clear')}</Button>}

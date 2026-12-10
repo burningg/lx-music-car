@@ -86,16 +86,6 @@ class TextToSpeechModule(private val context: ReactApplicationContext) : ReactCo
         override fun onStop(utteranceId: String?, interrupted: Boolean) { diag(false, "onStop $utteranceId interrupted=$interrupted"); settle(utteranceId, false) }
     }
 
-    @ReactMethod
-    fun isAvailable(promise: Promise) {
-        main.post {
-            if (invalidated) {
-                promise.resolve(false)
-            } else {
-                ensureEngine { promise.resolve(it != null) }
-            }
-        }
-    }
 
     @ReactMethod
     fun speak(text: String, language: String, promise: Promise) {

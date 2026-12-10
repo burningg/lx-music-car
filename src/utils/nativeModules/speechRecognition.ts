@@ -2,7 +2,8 @@ import { NativeEventEmitter, NativeModules, Platform } from 'react-native'
 
 interface SpeechRecognitionModule {
   isAvailable: () => Promise<boolean>
-  start: (language: string) => Promise<string>
+  /** 内置离线模型自动识别中英文，不需要指定语言 */
+  start: () => Promise<string>
   cancel: () => void
   addListener: (eventName: string) => void
   removeListeners: (count: number) => void
@@ -15,11 +16,11 @@ export const isSpeechRecognitionAvailable = async(): Promise<boolean> => {
   return Platform.OS == 'android' && !!speechRecognition && await speechRecognition.isAvailable()
 }
 
-export const startSpeechRecognition = async(language: string): Promise<string> => {
+export const startSpeechRecognition = async(): Promise<string> => {
   if (Platform.OS != 'android' || !speechRecognition) {
     throw Object.assign(new Error('Speech recognition is unavailable'), { code: 'E_UNAVAILABLE' })
   }
-  return speechRecognition.start(language)
+  return speechRecognition.start()
 }
 
 export const cancelSpeechRecognition = () => {

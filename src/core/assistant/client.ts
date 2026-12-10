@@ -44,11 +44,6 @@ export class AssistantError extends Error {
   }
 }
 
-/** 网络层失败（无网络、超时）。此时应回退到本地快捷指令 */
-export const isNetworkError = (err: unknown): err is AssistantError => {
-  return err instanceof AssistantError && (err.code == 'network' || err.code == 'timeout')
-}
-
 const REQUEST_TIMEOUT = 15000
 
 const getConfig = () => {
@@ -60,16 +55,20 @@ const getConfig = () => {
   return { apiKey, baseUrl, model }
 }
 
-/** 是否已开启并配置完成 */
-export const isAssistantReady = () => {
-  const setting = settingState.setting
+type ReadySetting = Pick<LX.AppSetting, 'assistant.enable' | 'assistant.apiKey' | 'assistant.baseUrl'>
+/** 是否已开启并配置完成；界面层传入订阅到的设置值，其他地方读当前设置 */
+export const isAssistantReady = (setting: ReadySetting = settingState.setting) => {
   return !!setting['assistant.enable'] && !!(setting['assistant.apiKey'] || '').trim() && !!(setting['assistant.baseUrl'] || '').trim()
 }
 
-export const chatCompletion = async(messages: ChatMessage[], tools?: ToolDefinition[]): Promise<ChatResult> => {
+/** signal 用于在请求被新指令取代时中止，避免旧请求继续消耗流量和 token */
+export const chatCompletion = async(messages: ChatMessage[], tools?: ToolDefinition[], signal?: AbortSignal): Promise<ChatResult> => {
   const { apiKey, baseUrl, model } = getConfig()
   const controller = new AbortController()
   const timer = setTimeout(() => { controller.abort() }, REQUEST_TIMEOUT)
+  const abort = () => { controller.abort() }
+  if (signal?.aborted) abort()
+  else signal?.addEventListener('abort', abort)
   try {
     const body: Record<string, unknown> = {
       model,
@@ -110,6 +109,7 @@ export const chatCompletion = async(messages: ChatMessage[], tools?: ToolDefinit
     throw new AssistantError('format', String(err?.message ?? 'Unknown error'))
   } finally {
     clearTimeout(timer)
+    signal?.removeEventListener('abort', abort)
   }
 }
 

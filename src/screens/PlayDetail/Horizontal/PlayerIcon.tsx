@@ -8,7 +8,6 @@ const icons: Record<string, ImageSourcePropType> = {
   'ph-shuffle': require('@/resources/images/player/shuffle.png'),
   'ph-repeat': require('@/resources/images/player/repeat.png'),
   'ph-queue': require('@/resources/images/player/queue.png'),
-  'ph-corners-out': require('@/resources/images/player/corners-out.png'),
 }
 
 export default ({ name, size = 32, color }: { name: string, size?: number, color?: ColorValue }) => {

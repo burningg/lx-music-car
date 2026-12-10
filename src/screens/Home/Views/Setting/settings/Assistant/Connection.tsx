@@ -7,7 +7,7 @@ import { useSettingValue } from '@/store/setting/hook'
 import { toast } from '@/utils/tools'
 import InputItem, { type InputItemProps } from '../../components/InputItem'
 import Button from '../../components/Button'
-import Row from '../../components/Row'
+import { SettingRow } from '@/components/car'
 
 type OnChanged = InputItemProps['onChanged']
 
@@ -60,7 +60,7 @@ export default memo(() => {
       <InputItem value={baseUrl} label={t('setting_assistant_base_url')} onChanged={handleBaseUrl} inputMode="url" autoCapitalize="none" autoCorrect={false} placeholder="https://api.deepseek.com" />
       <InputItem value={apiKey} label={t('setting_assistant_api_key')} onChanged={handleApiKey} secureTextEntry autoCapitalize="none" autoCorrect={false} placeholder="sk-..." />
       <InputItem value={model} label={t('setting_assistant_model')} onChanged={handleModel} autoCapitalize="none" autoCorrect={false} placeholder="deepseek-chat" />
-      <Row
+      <SettingRow
         title={t('car_setting_assistant_test_title')}
         desc={t('car_setting_assistant_test_desc')}
         right={<Button variant="primary" disabled={testing} onPress={() => { void handleTest() }}>{t(testing ? 'setting_assistant_testing' : 'setting_assistant_test')}</Button>}

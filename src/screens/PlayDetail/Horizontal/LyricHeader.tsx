@@ -24,7 +24,7 @@ export default () => {
         accessibilityLabel={t('play_detail_setting_title')}
         onPress={() => { settingPopupRef.current?.show() }}
       />
-      <SettingPopup ref={settingPopupRef} position="right" direction="horizontal" />
+      <SettingPopup ref={settingPopupRef} />
     </View>
   )
 }

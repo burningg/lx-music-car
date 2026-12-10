@@ -21,7 +21,6 @@ import { handleCollect, handlePlay } from './listAction'
 export default ({ componentId, info }: { componentId: string, info: ListInfoItem }) => {
   const t = useI18n()
   const musicListRef = useRef<MusicListType>(null)
-  const isUnmountedRef = useRef(false)
   const [overview, setOverview] = useState<OverviewInfo>({
     name: info.name,
     desc: info.desc ?? '',
@@ -33,14 +32,7 @@ export default ({ componentId, info }: { componentId: string, info: ListInfoItem
   useEffect(() => {
     setComponentId(COMPONENT_IDS.songlistDetail, componentId)
 
-    isUnmountedRef.current = false
-
     musicListRef.current?.loadList(info.source, info.id)
-
-
-    return () => {
-      isUnmountedRef.current = true
-    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

@@ -11,7 +11,8 @@ import java.util.concurrent.atomic.AtomicLong
 internal class OfflineSttEngine(context: Context, cancelled: () -> Boolean = { false }) {
     companion object {
         const val SAMPLE_RATE = 16000
-        const val MAX_SAMPLES = SAMPLE_RATE * 20
+        const val MAX_SECONDS = 20
+        const val MAX_SAMPLES = SAMPLE_RATE * MAX_SECONDS
         const val MODEL_DIR = "stt/offline-stt"
         private data class Asset(val name: String, val size: Long, val sha256: String)
         private val modelFiles = arrayOf(
@@ -27,19 +28,30 @@ internal class OfflineSttEngine(context: Context, cancelled: () -> Boolean = { f
             if (cancelled()) throw CancellationException("Voice input cancelled")
         }
 
-        private fun matches(file: File, asset: Asset, cancelled: () -> Boolean): Boolean {
+        private fun matches(file: File, asset: Asset): Boolean {
             if (!file.isFile || file.length() != asset.size) return false
             val digest = MessageDigest.getInstance("SHA-256")
             file.inputStream().buffered().use { input ->
                 val buffer = ByteArray(65536)
                 while (true) {
-                    checkCancelled(cancelled)
                     val n = input.read(buffer)
                     if (n < 0) break
                     digest.update(buffer, 0, n)
                 }
             }
             return digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) } == asset.sha256
+        }
+
+        // Hashing the 135 MB model takes seconds on head units, so the full check runs once per install.
+        // The marker records which file was verified; any change to size or mtime forces a re-check.
+        private fun markerOf(file: File, asset: Asset) = "${asset.sha256}:${file.length()}:${file.lastModified()}"
+        private fun isVerified(file: File, asset: Asset): Boolean {
+            if (!file.isFile || file.length() != asset.size) return false
+            val marker = File(file.parentFile, "${asset.name}.verified")
+            return marker.isFile && marker.readText() == markerOf(file, asset)
+        }
+        private fun markVerified(file: File, asset: Asset) {
+            File(file.parentFile, "${asset.name}.verified").writeText(markerOf(file, asset))
         }
 
         @Synchronized
@@ -50,22 +62,22 @@ internal class OfflineSttEngine(context: Context, cancelled: () -> Boolean = { f
             for (asset in modelFiles) {
                 checkCancelled(cancelled)
                 val target = File(dir, asset.name)
-                if (matches(target, asset, cancelled)) continue
+                if (isVerified(target, asset)) continue
+                if (matches(target, asset)) {
+                    markVerified(target, asset)
+                    continue
+                }
+                // Not cancellable: an interrupted copy would restart from zero on every attempt, and a slow
+                // head unit might never finish. The caller's promise is already settled on cancel; later
+                // sessions queue behind this one on the single worker thread.
                 val temporary = File(dir, "${asset.name}.tmp")
                 try {
                     context.assets.open("$MODEL_DIR/${asset.name}").use { input ->
-                        temporary.outputStream().buffered().use { output ->
-                            val buffer = ByteArray(65536)
-                            while (true) {
-                                checkCancelled(cancelled)
-                                val n = input.read(buffer)
-                                if (n < 0) break
-                                output.write(buffer, 0, n)
-                            }
-                        }
+                        temporary.outputStream().buffered().use { output -> input.copyTo(output, 65536) }
                     }
-                    if (!matches(temporary, asset, cancelled)) throw ModelException("Corrupt bundled model")
+                    if (!matches(temporary, asset)) throw ModelException("Corrupt bundled model")
                     if (!temporary.renameTo(target)) throw ModelException("Cannot install model file")
+                    markVerified(target, asset)
                 } finally { temporary.delete() }
             }
             return dir

@@ -1,5 +1,5 @@
 //! JNI handles are IDs, never raw pointers. Cancellation can race decode/release safely.
-use crate::{load_model, recognize, Model, MAX_SAMPLES};
+use crate::{recognize, Model, MAX_SAMPLES};
 use anyhow::{anyhow, bail, Result};
 use jni::{
     objects::{JClass, JShortArray, JString},
@@ -56,7 +56,7 @@ pub extern "system" fn Java_cn_toside_music_car_speech_OfflineSttNative_create(
 ) -> jlong {
     guarded(&mut env, |env| {
         let dir: String = env.get_string(&dir)?.into();
-        let model = load_model(Path::new(&dir))?;
+        let model = Model::load(Path::new(&dir))?;
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
         sessions()
             .lock()

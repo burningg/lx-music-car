@@ -1,7 +1,6 @@
 import { useRef, useImperativeHandle, forwardRef, useState } from 'react'
 import { useI18n } from '@/lang'
 import { Sheet, type SheetType, type SheetAction, type SheetHeader, type SheetQuickAction } from '@/components/car'
-import { type Position } from '@/components/common/Menu'
 import { hasDislike } from '@/core/dislikeList'
 import { existsFile } from '@/utils/fs'
 import { hasMusicUrlByMusic } from '@/utils/data'
@@ -30,19 +29,11 @@ export interface ListMenuProps {
   onRemove: (selectInfo: SelectInfo) => void
 }
 export interface ListMenuType {
-  show: (selectInfo: SelectInfo, position?: Position) => void
+  show: (selectInfo: SelectInfo) => void
 }
-
-export type {
-  Position,
-}
-
 const hasEditMetadata = async(musicInfo: LX.Music.MusicInfo) => {
   if (musicInfo.source != 'local') return false
   return existsFile(musicInfo.meta.filePath)
-}
-const hasUrlCache = async(musicInfo: LX.Music.MusicInfo) => {
-  return hasMusicUrlByMusic(musicInfo)
 }
 
 interface SheetState {
@@ -101,8 +92,10 @@ export default forwardRef<ListMenuType, ListMenuProps>((props, ref) => {
       requestAnimationFrame(() => { sheetRef.current?.show() })
       void Promise.all([
         musicInfo.source == 'local' ? hasEditMetadata(musicInfo) : Promise.resolve(false),
-        hasUrlCache(musicInfo),
+        hasMusicUrlByMusic(musicInfo),
       ]).then(([editMetadata, hasCache]) => {
+        // 查询返回前菜单可能已换成另一首歌
+        if (selectInfoRef.current !== selectInfo) return
         if (musicInfo.source == 'local') updateAction('editMetadata', editMetadata)
         updateAction('removeCache', hasCache)
       })

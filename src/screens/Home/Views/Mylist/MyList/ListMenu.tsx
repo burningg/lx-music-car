@@ -1,7 +1,6 @@
 import { useRef, useImperativeHandle, forwardRef, useState } from 'react'
 import { useI18n } from '@/lang'
 import { Sheet, type SheetType, type SheetAction, type SheetHeader } from '@/components/car'
-import { type Position } from '@/components/common/Menu'
 import { LIST_IDS } from '@/config/constant'
 import musicSdk from '@/utils/musicSdk'
 import listState from '@/store/list/state'
@@ -25,13 +24,8 @@ export interface ListMenuProps {
   onRemove: (listInfo: LX.List.UserListInfo) => void
 }
 export interface ListMenuType {
-  show: (selectInfo: SelectInfo, position?: Position) => void
+  show: (selectInfo: SelectInfo) => void
 }
-
-export type {
-  Position,
-}
-
 export default forwardRef<ListMenuType, ListMenuProps>(({
   onNew,
   onRename,

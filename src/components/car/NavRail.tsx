@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
-import { navigations, popToRoot } from '@/navigation'
+import { navigations, popTo, popToRoot } from '@/navigation'
 import { useNavActiveId, useStatusbarHeight } from '@/store/common/hook'
 import { useSettingValue } from '@/store/setting/hook'
 import { useTheme } from '@/store/theme/hook'
@@ -97,11 +97,16 @@ export default memo(({ componentId, activeId }: NavRailProps) => {
   const showAssistantBtn = useSettingValue('assistant.enable')
   const currentId: RailId = activeId ?? navActiveId
   const layout = RAIL_LAYOUT
-  // 在 push 进来的详情页（未指定 activeId）里，高亮的 tab 仍可点击，用来回到主页
-  const onDetailPage = !!componentId && activeId == null
-
+  const playDetailId = commonState.componentIds.playDetail
+  // 在 push 进来的详情页（未指定 activeId）里，高亮的 tab 仍可点击，用来回到主页；
+  // 评论页叠在播放页之上，高亮的「正在播放」可点击，用来回到播放页
+  const onDetailPage = !!componentId && (activeId == null || (activeId == 'now' && !!playDetailId && playDetailId != componentId))
   const handlePress = (id: RailId) => {
     if (id == 'now') {
+      if (playDetailId && componentId && playDetailId != componentId) {
+        void popTo(playDetailId)
+        return
+      }
       if (!playerState.musicInfo.id) return
       navigations.pushPlayDetailScreen(componentId ?? commonState.componentIds.home!)
       return

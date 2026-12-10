@@ -5,8 +5,6 @@ export interface VoiceKeyServiceStatus {
   bound: boolean
   /** Listed in the system's allowed accessibility services. */
   allowed: boolean
-  /** Put back automatically after the system turns it off (force-stop). */
-  wanted: boolean
 }
 export type VoiceKeyAdbResult = 'READY' | 'NOT_APPROVED' | 'UNREACHABLE' | 'UNSUPPORTED'
 

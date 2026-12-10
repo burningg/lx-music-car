@@ -90,9 +90,9 @@ export default forwardRef<ListMergeType, {}>((props, ref) => {
               placeholder={t('list_merge_default_name')}
               value={name}
               onChangeText={setName}
-              style={{ ...styles.input, backgroundColor: theme['c-primary-input-background'] }}
+              style={{ ...styles.input, backgroundColor: theme['glass-strong'], color: theme['text-1'] }}
             />
-            <Text style={styles.label} size={13} color={theme['c-font-label']}>{t('list_merge_select_tip')}</Text>
+            <Text style={styles.label} size={13} color={theme['text-2']}>{t('list_merge_select_tip')}</Text>
             {lists.map(list => {
               const order = selectedIds.indexOf(list.id)
               return (

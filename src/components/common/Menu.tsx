@@ -8,18 +8,14 @@ import { px, sp } from '@/utils/pixelRatio'
 import Modal, { type ModalType } from './Modal'
 import { getMenuLayout, type MenuAnchor } from './menuLayout'
 
-export interface Position extends MenuAnchor { menuWidth?: number, menuHeight?: number }
-export interface MenuSize { width?: number, height?: number }
+export type Position = MenuAnchor
 export type Menus = Readonly<Array<{ action: string, label: string, disabled?: boolean }>>
 
 interface Props<M extends Menus = Menus> {
   menus: Readonly<M>
   onPress?: (menu: M[number]) => void
   buttonPosition: Position
-  menuSize: MenuSize
   onHide: () => void
-  width?: number
-  height?: number
   fontSize?: number
   center?: boolean
   activeId?: M[number]['action'] | null
@@ -27,10 +23,7 @@ interface Props<M extends Menus = Menus> {
 
 const Menu = ({
   buttonPosition,
-  menuSize,
   menus,
-  width,
-  height,
   onPress = () => {},
   onHide,
   activeId,
@@ -48,9 +41,9 @@ const Menu = ({
   const textSize = sp(fontSize)
   const measurementKey = `${textSize}:${windowSize.width}:${windowSize.height}`
   const maxLabelWidth = Math.max(0, ...menus.map(menu => labelWidths[`${measurementKey}:${menu.label}`] ?? 0))
-  const itemHeight = Math.max(height ?? menuSize.height ?? px(64), textSize * 1.4 + px(28))
+  const itemHeight = Math.max(px(64), textSize * 1.4 + px(28))
   const layout = getMenuLayout(buttonPosition, windowSize, {
-    width: Math.max(width ?? menuSize.width ?? 0, buttonPosition.w, px(240), maxLabelWidth + padding * 2 + checkSpace + inset * 2 + 2),
+    width: Math.max(buttonPosition.w, px(240), maxLabelWidth + padding * 2 + checkSpace + inset * 2 + 2),
     height: menus.length * itemHeight + inset * 2 + 2,
   }, margin, px(8))
 
@@ -127,10 +120,6 @@ export interface MenuProps<M extends Menus = Menus> {
   menus: M
   onPress: (menu: M[number]) => void
   onHide?: () => void
-  /** Minimum popup width in dp; labels can expand it up to the window bounds. */
-  width?: number
-  /** Minimum row height in dp, independent of the trigger height. */
-  height?: number
   /** Font size in car design units, using the same scale as CarText. */
   fontSize?: number
   center?: boolean
@@ -138,21 +127,19 @@ export interface MenuProps<M extends Menus = Menus> {
 }
 
 export interface MenuType {
-  show: (position: Position, menuSize?: MenuSize) => void
+  show: (position: Position) => void
   hide: () => void
 }
 
-const Component = <M extends Menus>({ menus, width, height, activeId, onHide, onPress, fontSize, center }: MenuProps<M>, ref: Ref<MenuType>) => {
+const Component = <M extends Menus>({ menus, activeId, onHide, onPress, fontSize, center }: MenuProps<M>, ref: Ref<MenuType>) => {
   const modalRef = useRef<ModalType>(null)
   const [position, setPosition] = useState<Position>({ w: 0, h: 0, x: 0, y: 0 })
-  const [menuSize, setMenuSize] = useState<MenuSize>({})
   const hide = () => {
     modalRef.current?.setVisible(false)
   }
   useImperativeHandle(ref, () => ({
-    show(newPosition, menuSize) {
+    show(newPosition) {
       setPosition(newPosition)
-      setMenuSize(menuSize ?? {})
       modalRef.current?.setVisible(true)
     },
     hide,
@@ -160,7 +147,7 @@ const Component = <M extends Menus>({ menus, width, height, activeId, onHide, on
 
   return (
     <Modal onHide={onHide} ref={modalRef}>
-      <Menu menus={menus} width={width} height={height} activeId={activeId} buttonPosition={position} menuSize={menuSize} onPress={onPress} onHide={hide} fontSize={fontSize} center={center} />
+      <Menu menus={menus} activeId={activeId} buttonPosition={position} onPress={onPress} onHide={hide} fontSize={fontSize} center={center} />
     </Modal>
   )
 }

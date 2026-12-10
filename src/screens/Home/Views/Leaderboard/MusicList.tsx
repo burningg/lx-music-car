@@ -108,8 +108,6 @@ export default forwardRef<MusicListType, MusicListProps>(({ onLoaded }, ref) => 
     playListOnPress
     onRefresh={handleRefresh}
     onLoadMore={handleLoadMore}
-    checkHomePagerIdle
-    rowType='medium'
     contentInsetBottom={px(150)}
    />
 })

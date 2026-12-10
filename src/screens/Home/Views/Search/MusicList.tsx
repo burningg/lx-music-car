@@ -97,7 +97,6 @@ export default forwardRef<MusicListType, { onResult?: (info: MusicResultInfo | n
     ref={listRef}
     onRefresh={handleRefresh}
     onLoadMore={handleLoadMore}
-    checkHomePagerIdle
     contentInsetBottom={px(150)}
   />
 })

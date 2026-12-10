@@ -1,8 +1,6 @@
 import { memo, useMemo, useEffect, useRef, useCallback } from 'react'
 import { View, FlatList, StyleSheet, type FlatListProps, type NativeSyntheticEvent, type NativeScrollEvent, type LayoutChangeEvent } from 'react-native'
-// import { useLayout } from '@/utils/hooks'
 import { type Line, useLrcPlay, useLrcSet } from '@/plugins/lyric'
-// import { useComponentIds } from '@/store/common/hook'
 import { useTheme } from '@/store/theme/hook'
 import { useSettingValue } from '@/store/setting/hook'
 import { AnimatedColorText } from '@/components/common/Text'
@@ -12,12 +10,14 @@ import { getFontStyle } from '@/theme/fonts'
 import playerState from '@/store/player/state'
 import { scrollTo } from '@/utils/scroll'
 import PlayLine, { type PlayLineType } from '../components/PlayLine'
-// import { screenkeepAwake } from '@/utils/nativeModules/utils'
-// import { log } from '@/utils/log'
-// import { toast } from '@/utils/tools'
 
 type FlatListType = FlatListProps<Line>
 
+/** 行样式只区分上一行、当前行、下一行和其他行 */
+const getLineLevel = (lineNum: number, activeLine: number) => {
+  const distance = lineNum - activeLine
+  return distance >= -1 && distance <= 1 ? distance : 2
+}
 interface LineProps {
   line: Line
   lineNum: number
@@ -68,7 +68,8 @@ const LrcLine = memo(({ line, lineNum, activeLine, onLayout }: LineProps) => {
 }, (prevProps, nextProps) => {
   return prevProps.line === nextProps.line &&
     prevProps.lineNum == nextProps.lineNum &&
-    prevProps.activeLine == nextProps.activeLine &&
+    // 当前行变化时只有样式层级变了的行（新旧当前行及其相邻行）才需要重渲染
+    getLineLevel(prevProps.lineNum, prevProps.activeLine) == getLineLevel(nextProps.lineNum, nextProps.activeLine) &&
     prevProps.onLayout === nextProps.onLayout
 })
 const wait = async() => new Promise(resolve => setTimeout(resolve, 100))
@@ -91,23 +92,9 @@ export default () => {
   const viewportHeightRef = useRef(0)
   const scrollCancelRef = useRef<(() => void) | null>(null)
   const isShowLyricProgressSetting = useSettingValue('playDetail.isShowLyricProgressSetting')
-  // useLock()
-  // const [imgUrl, setImgUrl] = useState(null)
-  // const theme = useGetter('common', 'theme')
-  // const { onLayout, ...layout } = useLayout()
-
-  // useEffect(() => {
-  //   const url = playMusicInfo ? playMusicInfo.musicInfo.img : null
-  //   if (imgUrl == url) return
-  //   setImgUrl(url)
-  // // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [playMusicInfo])
-
-  // const imgWidth = useMemo(() => layout.width * 0.75, [layout.width])
   const handleScrollToActive = (index = lineRef.current.line) => {
     if (index < 0) return
     if (flatListRef.current) {
-      // console.log('handleScrollToActive', index)
       if (scrollInfoRef.current && lineRef.current.line - lineRef.current.prevLine == 1) {
         let offset = listLayoutInfoRef.current.spaceHeight
         for (let line = 0; line < index; line++) {
@@ -183,11 +170,14 @@ export default () => {
         clearTimeout(scrollTimoutRef.current)
         scrollTimoutRef.current = null
       }
+      if (scrollCancelRef.current) {
+        scrollCancelRef.current()
+        scrollCancelRef.current = null
+      }
     }
   }, [])
 
   useEffect(() => {
-    // linesRef.current = lyricLines
     listLayoutInfoRef.current.lineHeights = []
     lineRef.current.prevLine = 0
     lineRef.current.line = 0
@@ -198,20 +188,23 @@ export default () => {
     })
     if (!lyricLines.length) return
     playLineRef.current?.updateLyricLines(lyricLines)
-    requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
+      if (delayScrollTimeout.current) clearTimeout(delayScrollTimeout.current)
       if (isFirstSetLrc.current) {
         isFirstSetLrc.current = false
-        setTimeout(() => {
+        delayScrollTimeout.current = setTimeout(() => {
+          delayScrollTimeout.current = null
           isPauseScrollRef.current = false
           handleScrollToActive()
         }, 100)
       } else {
-        if (delayScrollTimeout.current) clearTimeout(delayScrollTimeout.current)
         delayScrollTimeout.current = setTimeout(() => {
+          delayScrollTimeout.current = null
           handleScrollToActive(0)
         }, 100)
       }
     })
+    return () => { cancelAnimationFrame(frame) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lyricLines])
 
@@ -310,16 +303,8 @@ const styles = StyleSheet.create({
   },
   lineText: {
     textAlign: 'center',
-    // fontSize: 16,
-    // lineHeight: 20,
-    // paddingTop: 5,
-    // paddingBottom: 5,
-    // opacity: 0,
   },
   lineTranslationText: {
     textAlign: 'center',
-    // fontSize: 13,
-    // lineHeight: 17,
-    // paddingBottom: 5,
   },
 })

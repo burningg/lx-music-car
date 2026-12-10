@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { View } from 'react-native'
 
-import ListMenu, { type ListMenuType, type Position } from './ListMenu'
+import ListMenu, { type ListMenuType } from './ListMenu'
 import ListNameEdit, { type ListNameEditType } from './ListNameEdit'
 import List from './List'
 import ListImportExport, { type ListImportExportType } from './ListImportExport'
@@ -55,8 +55,8 @@ export default forwardRef<ListsPanelType, {}>((props, ref) => {
     },
   }), [activeListId, allList])
 
-  const showMenu = (info: { listInfo: LX.List.MyListInfo, index: number }, position?: Position) => {
-    listMenuRef.current?.show(info, position)
+  const showMenu = (info: { listInfo: LX.List.MyListInfo, index: number }) => {
+    listMenuRef.current?.show(info)
   }
 
   const removeList = (info: LX.List.UserListInfo) => {
@@ -98,11 +98,11 @@ export default forwardRef<ListsPanelType, {}>((props, ref) => {
         onSort={info => { listMusicSortRef.current?.show(info) }}
         onDuplicateMusic={info => { duplicateMusicRef.current?.show(info) }}
         onMerge={info => { listMergeRef.current?.show(info) }}
-        onImport={(info, position) => { listImportExportRef.current?.import(info, position) }}
-        onExport={(info, position) => { listImportExportRef.current?.export(info, position) }}
+        onImport={(info, index) => { listImportExportRef.current?.import(info, index) }}
+        onExport={(info, index) => { listImportExportRef.current?.export(info, index) }}
         onRemove={removeList}
         onSync={info => { handleSync(info) }}
-        onSelectLocalFile={(info, position) => { listImportExportRef.current?.selectFile(info, position) }}
+        onSelectLocalFile={(info, index) => { listImportExportRef.current?.selectFile(info, index) }}
       />
     </View>
   )

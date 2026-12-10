@@ -2,7 +2,7 @@ import { getListMusics, mergeLists, setActiveList } from '@/core/list'
 import { playList } from '@/core/player/player'
 import listState from '@/store/list/state'
 import { similar } from '@/utils/common'
-import { markPlaybackChanged } from '../session'
+import { CANCELLED_MESSAGE, isRunCancelled, markPlaybackChanged } from '../session'
 import { switchNav } from './navigation'
 import { fail, ok, type AssistantTool, type ToolResult } from './types'
 
@@ -121,6 +121,7 @@ export const mylistTools: AssistantTool[] = [
       const { list } = resolved
       const musics = await getListMusics(list.id)
       if (!musics.length) return fail(`歌单 ${list.name} 是空的`)
+      if (isRunCancelled()) return fail(CANCELLED_MESSAGE)
       await playList(list.id, shuffle ? Math.floor(Math.random() * musics.length) : 0)
       markPlaybackChanged()
       return ok(`正在播放歌单 ${list.name}`)
