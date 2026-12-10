@@ -18,6 +18,16 @@ import { type ListInfoItem } from '@/store/songlist/state'
 // const store = getStore()
 // const getTheme = () => getter('common', 'theme')(store.getState())
 
+// 车机屏上连点很容易重复触发 push，同一目标在锁定时间内只响应第一次
+const PUSH_LOCK_MS = 800
+const lastPushAt = new Map<string, number>()
+const acquirePushLock = (key: string) => {
+  const now = Date.now()
+  if (now - (lastPushAt.get(key) ?? 0) < PUSH_LOCK_MS) return false
+  lastPushAt.set(key, now)
+  return true
+}
+
 export async function pushHomeScreen() {
   /*
     Navigation.setDefaultOptions({
@@ -86,6 +96,7 @@ export async function pushHomeScreen() {
   })
 }
 export function pushPlayDetailScreen(componentId: string, skipAnimation = false) {
+  if (!acquirePushLock(PLAY_DETAIL_SCREEN)) return
   /*
     Navigation.setDefaultOptions({
       topBar: {
@@ -200,6 +211,7 @@ export function pushPlayDetailScreen(componentId: string, skipAnimation = false)
   })
 }
 export function pushSonglistDetailScreen(componentId: string, info: ListInfoItem) {
+  if (!acquirePushLock(`${SONGLIST_DETAIL_SCREEN}:${info.source}:${info.id}`)) return
   const theme = themeState.theme
 
   requestAnimationFrame(() => {
@@ -304,6 +316,7 @@ export function pushSonglistDetailScreen(componentId: string, info: ListInfoItem
   })
 }
 export function pushCommentScreen(componentId: string) {
+  if (!acquirePushLock(COMMENT_SCREEN)) return
   /*
     Navigation.setDefaultOptions({
       topBar: {

@@ -4,35 +4,12 @@ import ConfirmAlert, { type ConfirmAlertType } from '@/components/common/Confirm
 import CheckBox from '@/components/common/CheckBox'
 import Input from '@/components/common/Input'
 import Text from '@/components/common/Text'
-import { createUserList, getListMusics, overwriteListMusics } from '@/core/list'
+import { mergeLists } from '@/core/list'
 import { confirmDialog, createStyle, toast } from '@/utils/tools'
 import { useTheme } from '@/store/theme/hook'
 import { useI18n } from '@/lang'
 import listState from '@/store/list/state'
 import { log } from '@/utils/log'
-
-/** 按列表顺序拼接歌曲，同一首歌（相同 id）只保留第一次出现的位置 */
-export const mergeMusicLists = (lists: LX.Music.MusicInfo[][]): LX.Music.MusicInfo[] => {
-  const ids = new Set<string>()
-  const result: LX.Music.MusicInfo[] = []
-  for (const list of lists) {
-    for (const musicInfo of list) {
-      if (ids.has(musicInfo.id)) continue
-      ids.add(musicInfo.id)
-      result.push(musicInfo)
-    }
-  }
-  return result
-}
-
-/** 合并后新建一个列表，原列表保持不变 */
-const handleMerge = async(listIds: string[], name: string) => {
-  const musics = mergeMusicLists(await Promise.all(listIds.map(async id => getListMusics(id))))
-  const id = `userlist_${Date.now()}`
-  await createUserList(listState.userList.length, [{ id, name, locationUpdateTime: null }])
-  await overwriteListMusics(id, musics)
-  return musics.length
-}
 
 export interface ListMergeType {
   /** listInfo：打开菜单的那个列表，默认勾选 */
@@ -93,7 +70,7 @@ export default forwardRef<ListMergeType, {}>((props, ref) => {
       if (!confirmed) return
       mergingRef.current = true
       try {
-        const num = await handleMerge(ids, listName)
+        const { count: num } = await mergeLists(ids, listName)
         toast(t('list_merge_success', { name: listName, num }))
       } catch (err: any) {
         log.error(err?.stack ?? err)

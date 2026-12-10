@@ -1,4 +1,4 @@
-import { getListMusics, setActiveList } from '@/core/list'
+import { getListMusics, mergeLists, setActiveList } from '@/core/list'
 import { playList } from '@/core/player/player'
 import listState from '@/store/list/state'
 import { similar } from '@/utils/common'
@@ -63,6 +63,17 @@ const resolvePlaylist = (name: unknown): { list: ListInfo } | { error: ToolResul
   return { error: fail('匹配到多个歌单，请让用户选择其中一个', { candidates: candidates.map(l => l.name) }) }
 }
 
+const MAX_LIST_NAME_LENGTH = 100
+
+/** 语音里没法弹确认框，重名时自动加序号，避免之后按名字找歌单时出现歧义 */
+const getUniqueListName = (name: string) => {
+  const exists = (n: string) => listState.allList.some(l => l.name == n)
+  if (!exists(name)) return name
+  let i = 2
+  while (exists(`${name}${i}`)) i++
+  return `${name}${i}`
+}
+
 export const mylistTools: AssistantTool[] = [
   {
     name: 'list_my_playlists',
@@ -113,6 +124,39 @@ export const mylistTools: AssistantTool[] = [
       await playList(list.id, shuffle ? Math.floor(Math.random() * musics.length) : 0)
       markPlaybackChanged()
       return ok(`正在播放歌单 ${list.name}`)
+    },
+  },
+  {
+    name: 'merge_my_playlists',
+    description: '把“我的列表”里的两个或更多歌单合并成一个新歌单，原歌单保持不变。歌曲按 names 的顺序排列，重复的歌只保留一首。names 按用户说的顺序传歌单名，不要自己猜 id',
+    parameters: {
+      type: 'object',
+      properties: {
+        names: {
+          type: 'array',
+          items: { type: 'string' },
+          minItems: 2,
+          description: '要合并的歌单名称，可以是口语化的部分名称',
+        },
+        new_name: { type: 'string', description: '新歌单名称，用户没说时不传' },
+      },
+      required: ['names'],
+    },
+    async handler({ names, new_name: newName }) {
+      if (!Array.isArray(names)) return fail('请提供要合并的歌单名')
+      const lists: ListInfo[] = []
+      for (const name of names) {
+        const resolved = resolvePlaylist(name)
+        if ('error' in resolved) return resolved.error
+        if (!lists.includes(resolved.list)) lists.push(resolved.list)
+      }
+      if (lists.length < 2) return fail('至少需要两个不同的歌单才能合并')
+
+      const name = String(newName ?? '').trim().slice(0, MAX_LIST_NAME_LENGTH) || global.i18n.t('list_merge_default_name')
+      const listName = getUniqueListName(name)
+      const { id, count } = await mergeLists(lists.map(l => l.id), listName)
+      if (await switchNav('nav_love')) setActiveList(id)
+      return ok(`已把 ${lists.map(l => l.name).join('、')} 合并为歌单 ${listName}，共 ${count} 首`)
     },
   },
 ]

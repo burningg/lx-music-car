@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 Project versioning adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.1.4](https://github.com/burningg/lx-music-car/compare/v1.1.3...v1.1.4) - 2026-12-10
+
+### 新增
+- 语音助手可以合并“我的列表”中的歌单，例如“把收藏和周杰伦合并成开车歌单”。合并后会新建一个歌单，原歌单保持不变，重复的歌只保留一首，新歌单重名时会自动加序号。
+
+### 优化
+- 语音识别的断句检测过滤发动机、路面的低频噪声，并忽略说话结束后车内的颠簸、风噪等阵发噪声，减少话说完后迟迟不结束的情况。
+
 ## [1.1.3](https://github.com/burningg/lx-music-car/compare/v1.1.3...v1.1.3) - 2026-12-08
 
 ### 优化

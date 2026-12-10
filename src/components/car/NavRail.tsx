@@ -50,9 +50,11 @@ const handleExit = () => {
   })
 }
 
-const RailButton = ({ icon, active, size, radius, iconSize, idleBackground, idleColor, accessibilityLabel, onPress }: {
+const RailButton = ({ icon, active, disabled = active, size, radius, iconSize, idleBackground, idleColor, accessibilityLabel, onPress }: {
   icon: string
   active: boolean
+  /** 默认与 active 相同；在详情页点高亮的 tab 需要返回主页，所以不能禁用 */
+  disabled?: boolean
   size: number
   radius: number
   iconSize: number
@@ -65,7 +67,7 @@ const RailButton = ({ icon, active, size, radius, iconSize, idleBackground, idle
   return (
     <TouchableOpacity
       activeOpacity={0.6}
-      disabled={active}
+      disabled={disabled}
       accessibilityRole={accessibilityLabel ? 'button' : undefined}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
@@ -95,6 +97,8 @@ export default memo(({ componentId, activeId }: NavRailProps) => {
   const showAssistantBtn = useSettingValue('assistant.enable')
   const currentId: RailId = activeId ?? navActiveId
   const layout = RAIL_LAYOUT
+  // 在 push 进来的详情页（未指定 activeId）里，高亮的 tab 仍可点击，用来回到主页
+  const onDetailPage = !!componentId && activeId == null
 
   const handlePress = (id: RailId) => {
     if (id == 'now') {
@@ -122,14 +126,14 @@ export default memo(({ componentId, activeId }: NavRailProps) => {
       <CarText size={22} weight="600" num style={{ letterSpacing: -0.4 }}>{time}</CarText>
       <View style={{ gap: px(layout.gap), alignItems: 'center', alignSelf: 'stretch', paddingHorizontal: px(layout.padding) }}>
         {RAIL_ITEMS.map(item => (
-          <RailButton key={item.id} icon={item.icon} active={currentId == item.id} size={layout.buttonSize} radius={layout.radius} iconSize={layout.iconSize} idleColor={theme['text-2']} onPress={() => { handlePress(item.id) }} />
+          <RailButton key={item.id} icon={item.icon} active={currentId == item.id} disabled={currentId == item.id && !onDetailPage} size={layout.buttonSize} radius={layout.radius} iconSize={layout.iconSize} idleColor={theme['text-2']} onPress={() => { handlePress(item.id) }} />
         ))}
       </View>
       <View style={{ gap: px(18), alignItems: 'center' }}>
         {showAssistantBtn ? <RailButton icon="lucide-sparkles" active={false} size={56} radius={28} iconSize={22} accessibilityLabel={t('assistant_button')} onPress={() => { global.app_event.assistantTrigger() }} /> : null}
         {showBackBtn ? <RailButton icon="home" active={false} size={56} radius={28} iconSize={22} onPress={backHome} /> : null}
         {showExitBtn ? <RailButton icon="exit2" active={false} size={56} radius={28} iconSize={22} onPress={handleExit} /> : null}
-        <RailButton icon="lucide-layout-grid" active={currentId == 'nav_setting'} size={layout.settingsSize} radius={layout.settingsRadius} iconSize={layout.settingsIconSize} idleBackground={theme.glass} onPress={() => { handlePress('nav_setting') }} />
+        <RailButton icon="lucide-layout-grid" active={currentId == 'nav_setting'} disabled={currentId == 'nav_setting' && !onDetailPage} size={layout.settingsSize} radius={layout.settingsRadius} iconSize={layout.settingsIconSize} idleBackground={theme.glass} onPress={() => { handlePress('nav_setting') }} />
       </View>
     </View>
   )

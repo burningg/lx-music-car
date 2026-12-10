@@ -4,6 +4,7 @@ import listState from '@/store/list/state'
 import settingState from '@/store/setting/state'
 import { fixNewMusicInfoQuality } from '@/utils'
 import { saveListPrevSelectId } from '@/utils/data'
+import { getListMusics } from '@/utils/listManage'
 import { type ListInfoItem } from '@/store/songlist/state'
 
 /**
@@ -143,6 +144,32 @@ export const createList = async({ name, id = `userlist_${Date.now()}`, list = []
     },
   ])
   if (list) await addListMusics(id, list, settingState.setting['list.addMusicLocationType'])
+}
+
+/** 按列表顺序拼接歌曲，同一首歌（相同 id）只保留第一次出现的位置 */
+export const mergeMusicLists = (lists: LX.Music.MusicInfo[][]): LX.Music.MusicInfo[] => {
+  const ids = new Set<string>()
+  const result: LX.Music.MusicInfo[] = []
+  for (const list of lists) {
+    for (const musicInfo of list) {
+      if (ids.has(musicInfo.id)) continue
+      ids.add(musicInfo.id)
+      result.push(musicInfo)
+    }
+  }
+  return result
+}
+
+/**
+ * 合并多个列表的歌曲并新建一个列表，原列表保持不变
+ * @returns 新列表 id 和歌曲数
+ */
+export const mergeLists = async(listIds: string[], name: string) => {
+  const musics = mergeMusicLists(await Promise.all(listIds.map(async id => getListMusics(id))))
+  const id = `userlist_${Date.now()}`
+  await createUserList(listState.userList.length, [{ id, name, locationUpdateTime: null }])
+  await overwriteListMusics(id, musics)
+  return { id, count: musics.length }
 }
 
 /**
