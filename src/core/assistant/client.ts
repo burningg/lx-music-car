@@ -44,7 +44,8 @@ export class AssistantError extends Error {
   }
 }
 
-const REQUEST_TIMEOUT = 15000
+// 从几百首歌里挑选时模型要读的内容较多，留足时间
+const REQUEST_TIMEOUT = 25000
 
 const getConfig = () => {
   const setting = settingState.setting

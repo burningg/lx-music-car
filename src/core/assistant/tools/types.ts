@@ -12,6 +12,8 @@ export interface AssistantTool {
   /** JSON Schema */
   parameters: Record<string, unknown>
   handler: (args: Record<string, any>) => Promise<ToolResult>
+  /** data 最多保留多少条，默认 MAX_DATA_ITEMS */
+  maxDataItems?: number
 }
 
 export const MAX_DATA_ITEMS = 5

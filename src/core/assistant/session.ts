@@ -36,6 +36,20 @@ export const getSonglistResult = (index: number): SonglistInfo | null => {
   if (!songlistResults || !isFresh(songlistResults.time)) return null
   return songlistResults.list[index - 1] ?? null
 }
+interface PlaylistSongs {
+  listId: string
+  list: LX.Music.MusicInfo[]
+  time: number
+}
+// 最近一次读给模型的歌单歌曲，模型按序号挑歌时从这里取，避免歌单之后变动导致对不上
+let playlistSongs: PlaylistSongs | null = null
+export const setPlaylistSongs = (listId: string, list: LX.Music.MusicInfo[]) => {
+  playlistSongs = { listId, list, time: Date.now() }
+}
+export const getPlaylistSongs = (): PlaylistSongs | null => {
+  if (!playlistSongs || !isFresh(playlistSongs.time)) return null
+  return playlistSongs
+}
 export const hasMusicResults = () => !!musicResults && isFresh(musicResults.time) && musicResults.list.length > 0
 
 // 当前指令的中止信号。工具在异步操作（搜索、拉歌单）之后、改变播放之前检查它，
@@ -55,4 +69,5 @@ export const getPlaybackChangeCount = () => playbackChangeCount
 export const clearSession = () => {
   musicResults = null
   songlistResults = null
+  playlistSongs = null
 }

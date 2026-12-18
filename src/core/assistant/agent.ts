@@ -38,6 +38,7 @@ const buildSystemPrompt = () => {
     '6. 用户说“收藏这首/这首歌”用 collect_current；说“收藏歌单/这个歌单”用 collect_songlist。',
     '7. 与音乐播放和应用操作无关的请求，简短说明你只能控制音乐播放。',
     '8. 语音识别可能有错别字，按发音相近的常见歌名、歌手理解。',
+    '9. 用户要从某个歌单挑歌建新歌单（如“把当前歌单最经典的 50 首建个新歌单”）时，先调用 list_playlist_songs，再按你对歌曲的了解选出序号，调用 create_my_playlist 并传 song_indexes。歌不够时有多少选多少。',
     '当前状态：',
     `- 当前页面：${getCurrentPageLabel()}`,
     `- 正在播放：${playing}`,
@@ -62,6 +63,18 @@ export const describeError = (err: unknown): string => {
   return t('assistant_error_unknown')
 }
 
+/** 写入历史的工具结果最长多少字符，超出时只保留结果说明 */
+const MAX_HISTORY_TOOL_CONTENT = 1000
+/** 歌单歌曲列表这类大结果只在本轮有用，留在历史里会让之后每次请求都带上几百首歌 */
+const compactTurn = (turn: ChatMessage[]): ChatMessage[] => turn.map(msg => {
+  if (msg.role != 'tool' || msg.content.length <= MAX_HISTORY_TOOL_CONTENT) return msg
+  let summary = msg.content.slice(0, MAX_HISTORY_TOOL_CONTENT)
+  try {
+    const { ok, message } = JSON.parse(msg.content)
+    summary = JSON.stringify({ ok, message })
+  } catch {}
+  return { ...msg, content: summary }
+})
 const trimHistory = () => {
   if (history.length > MAX_HISTORY_TURNS) history = history.slice(-MAX_HISTORY_TURNS)
 }
@@ -108,7 +121,7 @@ export const runAssistant = async(userText: string): Promise<string | null> => {
       if (!result.toolCalls.length) {
         const reply = (result.content ?? '').trim().slice(0, MAX_REPLY_LENGTH) || lastToolMessage || t('assistant_error_unknown')
         turn.push({ role: 'assistant', content: reply })
-        history.push(turn)
+        history.push(compactTurn(turn))
         trimHistory()
         touch()
         return reply

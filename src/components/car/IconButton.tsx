@@ -1,5 +1,6 @@
 import { forwardRef, memo } from 'react'
-import { TouchableOpacity, type AccessibilityState, type ColorValue, type StyleProp, type ViewStyle } from 'react-native'
+/* eslint-disable @typescript-eslint/no-var-requires */
+import { Image, StyleSheet, TouchableOpacity, type AccessibilityState, type ColorValue, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native'
 import { px } from '@/utils/pixelRatio'
 import useWindowSize from '@/utils/hooks/useWindowSize'
 import CarIcon from './CarIcon'
@@ -25,10 +26,15 @@ export interface IconButtonProps {
   onLongPress?: () => void
 }
 
+// Android 的 View 圆角背景先 clipPath 再填充，clipPath 不抗锯齿，低 DPI 车机上圆形边缘锯齿明显。
+// 圆形底色改用预渲染的抗锯齿白色圆 PNG 着色绘制；View 仍保留 borderRadius，供 elevation 阴影生成轮廓。
+const circleSource = require('@/resources/images/circle.png') as ImageSourcePropType
+
 export default memo(forwardRef<TouchableOpacity, IconButtonProps>(({ icon, iconSize = 28, size = 64, radius = size / 2, touchSize = 64, color, background, disabled, accessibilityLabel, accessibilityState, style, onPress, onLongPress }, ref) => {
   useWindowSize()
   const boxSize = px(size)
   const inset = Math.max(0, (px(touchSize) - boxSize) / 2)
+  const isCircle = background != null && radius * 2 >= size
   return (
     <TouchableOpacity
       ref={ref}
@@ -44,12 +50,13 @@ export default memo(forwardRef<TouchableOpacity, IconButtonProps>(({ icon, iconS
         width: boxSize,
         height: boxSize,
         borderRadius: px(radius),
-        backgroundColor: background,
+        backgroundColor: isCircle ? undefined : background,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: disabled ? 0.4 : 1,
       }, style]}
     >
+      {isCircle ? <Image source={circleSource} tintColor={background} resizeMode="stretch" fadeDuration={0} style={StyleSheet.absoluteFill} /> : null}
       <CarIcon name={icon} size={iconSize} color={color} />
     </TouchableOpacity>
   )

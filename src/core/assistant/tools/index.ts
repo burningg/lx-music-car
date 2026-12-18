@@ -40,8 +40,9 @@ export const executeTool = async(name: string, rawArgs: string | Record<string, 
   }
   try {
     const result = await tool.handler(args)
-    if (Array.isArray(result.data) && result.data.length > MAX_DATA_ITEMS) {
-      return { ...result, data: result.data.slice(0, MAX_DATA_ITEMS) }
+    const maxItems = tool.maxDataItems ?? MAX_DATA_ITEMS
+    if (Array.isArray(result.data) && result.data.length > maxItems) {
+      return { ...result, data: result.data.slice(0, maxItems) }
     }
     return result
   } catch (err: any) {
