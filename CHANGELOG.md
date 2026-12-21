@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 Project versioning adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.1.6](https://github.com/burningg/lx-music-car/compare/v1.1.5...v1.1.6) - 2026-12-21
+
+### 修复
+
+- 修复播放页的播放、上一首、下一首等圆形按钮在车机上边缘锯齿明显的问题，迷你播放条的播放按钮以及刷新、关闭等圆形按钮也一并改善。
+
 ## [1.1.5](https://github.com/burningg/lx-music-car/compare/v1.1.4...v1.1.5) - 2026-12-18
 
 ### 优化

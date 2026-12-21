@@ -1,6 +1,6 @@
 import { forwardRef, memo } from 'react'
 /* eslint-disable @typescript-eslint/no-var-requires */
-import { Image, StyleSheet, TouchableOpacity, type AccessibilityState, type ColorValue, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native'
+import { Image, TouchableOpacity, type AccessibilityState, type ColorValue, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native'
 import { px } from '@/utils/pixelRatio'
 import useWindowSize from '@/utils/hooks/useWindowSize'
 import CarIcon from './CarIcon'
@@ -56,7 +56,8 @@ export default memo(forwardRef<TouchableOpacity, IconButtonProps>(({ icon, iconS
         opacity: disabled ? 0.4 : 1,
       }, style]}
     >
-      {isCircle ? <Image source={circleSource} tintColor={background} resizeMode="stretch" fadeDuration={0} style={StyleSheet.absoluteFill} /> : null}
+      {/* Android Image 会把本地图片的原始尺寸（128）写入 width/height，absoluteFill 撑不开，必须显式指定尺寸。 */}
+      {isCircle ? <Image source={circleSource} tintColor={background} resizeMode="stretch" fadeDuration={0} style={{ position: 'absolute', left: 0, top: 0, width: boxSize, height: boxSize }} /> : null}
       <CarIcon name={icon} size={iconSize} color={color} />
     </TouchableOpacity>
   )
